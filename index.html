@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>海里捞 · 水下考古小游戏</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== 全局图标库（金色线性小图标，代码绘制，不联网） ==================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 返回箭头 -->
+    <symbol id="ic-back" viewBox="0 0 24 24">
+      <path d="M15 5 L8 12 L15 19" fill="none" stroke="#e8c987" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 更多「…」 -->
+    <symbol id="ic-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1.8" fill="#e8c987"/><circle cx="12" cy="12" r="1.8" fill="#e8c987"/><circle cx="19" cy="12" r="1.8" fill="#e8c987"/>
+    </symbol>
+    <!-- 圆形装饰 -->
+    <symbol id="ic-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="#e8c987" stroke-width="2"/>
+      <circle cx="12" cy="12" r="2.6" fill="#e8c987"/>
+    </symbol>
+    <!-- 声音开 -->
+    <symbol id="ic-sound-on" viewBox="0 0 24 24">
+      <path d="M4 9 v6 h4 l5 4 V5 L8 9 Z" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16.5 9 a4 4 0 0 1 0 6 M18.8 7 a7 7 0 0 1 0 10" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <!-- 声音关 -->
+    <symbol id="ic-sound-off" viewBox="0 0 24 24">
+      <path d="M4 9 v6 h4 l5 4 V5 L8 9 Z" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 9 l5 6 M21 9 l-5 6" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <!-- 主页按钮：海域首页（海域路线） -->
+    <symbol id="ic-b-map" viewBox="0 0 24 24">
+      <path d="M4 4 h16 v16 H4 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M6 8 q4 4 0 7 M13 8 q4 4 0 7" fill="none" stroke="#d9b26a" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="16.5" cy="16" r="1.2" fill="#d9b26a"/>
+    </symbol>
+    <!-- 主页按钮：文物图鉴（书） -->
+    <symbol id="ic-b-gallery" viewBox="0 0 24 24">
+      <path d="M4 5 q5 2 8 4 q3 -2 8 -4 v13 q-5 2 -8 4 q-3 -2 -8 -4 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12 9 v13" fill="none" stroke="#d9b26a" stroke-width="1.4"/>
+    </symbol>
+    <!-- 主页按钮：深海背包（背包） -->
+    <symbol id="ic-b-bag" viewBox="0 0 24 24">
+      <path d="M7 8 q0 -4 5 -4 t5 4 M4 9 h16 l-1.5 11 H5.5 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M9 13 h6" stroke="#d9b26a" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 主页按钮：考古工坊（锤） -->
+    <symbol id="ic-b-workshop" viewBox="0 0 24 24">
+      <path d="M13.5 4.5 l7 7 L13 19 l-7 -7 q-1.5 1.5 -3 0.5 l-0.5 -3 q3 -1.5 4 -5 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M15 6 l3 3" stroke="#d9b26a" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 主页按钮：沉船精灵（水母） -->
+    <symbol id="ic-b-sprite" viewBox="0 0 24 24">
+      <path d="M6 10 q6 -6 12 0 q-3 5 -6 5 t-6 -5 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8.5 13 q-0.5 4 -1 6 M12 14 q0 4 0 6 M15.5 13 q0.5 4 1 6" stroke="#d9b26a" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 主页按钮：考古档案室（卷轴） -->
+    <symbol id="ic-b-archive" viewBox="0 0 24 24">
+      <path d="M6 4 h12 v6 q-6 0 -12 0 Z M6 10 q6 0 12 0 v10 H6 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M6 8 q6 0 12 0" stroke="#d9b26a" stroke-width="1.4"/>
+    </symbol>
+    <!-- 场景按钮：探照（声呐光圈） -->
+    <symbol id="ic-s-sonar" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.4" fill="none" stroke="#d9b26a" stroke-width="1.8"/>
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="#d9b26a" stroke-width="1.4" opacity="0.65"/>
+      <path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3" stroke="#d9b26a" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 场景按钮：清沙（刷子） -->
+    <symbol id="ic-s-brush" viewBox="0 0 24 24">
+      <path d="M6 12 q3 -7 10 -7 q3 1 2 4 q-2 5 -5 7 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M4 16 L6 12 M18 9 l2 2" stroke="#d9b26a" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 场景按钮：加固（护盾） -->
+    <symbol id="ic-s-fix" viewBox="0 0 24 24">
+      <path d="M12 3 q5 2 6 6 q1 6 -6 12 q-7 -6 -6 -12 q1 -4 6 -6 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8 12 q4 -2 8 2" stroke="#d9b26a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- 场景按钮：拾取（吊钩） -->
+    <symbol id="ic-s-pick" viewBox="0 0 24 24">
+      <path d="M12 3 v11" stroke="#d9b26a" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M12 14 q0 4 -4 4 q-1 0 -1 -1 q0 -1 1 -1 q2.5 0 2.5 -2.5 Z" fill="none" stroke="#d9b26a" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 场景按钮：封存（标本盒） -->
+    <symbol id="ic-s-seal" viewBox="0 0 24 24">
+      <path d="M4 10 h16 v10 H4 Z M4 10 V8 q0 -3 2.5 -3 h11 q2.5 0 2.5 3 v2" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12 13 v4" stroke="#d9b26a" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <!-- 状态栏：深度（水波） -->
+    <symbol id="ic-st-depth" viewBox="0 0 24 24">
+      <path d="M3 9 q3 -3 6 0 t6 0 t6 0" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M3 15 q3 -3 6 0 t6 0 t6 0" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    </symbol>
+    <!-- 状态栏：完整度（菱形宝石） -->
+    <symbol id="ic-st-int" viewBox="0 0 24 24">
+      <path d="M12 3 L19 10 L12 21 L5 10 Z" fill="none" stroke="#e8c987" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 3 L12 21 M5 10 h14" stroke="#e8c987" stroke-width="1.1" opacity="0.6"/>
+    </symbol>
+    <!-- 状态栏：能量（星光） -->
+    <symbol id="ic-st-energy" viewBox="0 0 24 24">
+      <path d="M12 2 l2.5 6.5 L21 9 l-6.5 2.5 L12 18 l-2.5 -6.5 L3 9 l6.5 -0.5 Z" fill="none" stroke="#e8c987" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 地图节点：莲花 -->
+    <symbol id="ic-m-lotus" viewBox="0 0 24 24">
+      <path d="M12 4 q2 3 2 6 q-1 4 -2 6 q-1 -2 -2 -6 q0 -3 2 -6 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12 4 q4 1 5.5 3.5 t-0.5 5.5 q-2 -1 -5 -3.5 Z M12 4 q-4 1 -5.5 3.5 t0.5 5.5 q2 -1 5 -3.5 Z" fill="none" stroke="#d9b26a" stroke-width="1.4" stroke-linejoin="round" opacity="0.8"/>
+      <path d="M4 16 q3 3 8 3 t8 -3" stroke="#d9b26a" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+    </symbol>
+    <!-- 地图节点：铜像（人形轮廓） -->
+    <symbol id="ic-m-statue" viewBox="0 0 24 24">
+      <circle cx="12" cy="6" r="3" fill="none" stroke="#d9b26a" stroke-width="1.6"/>
+      <path d="M6.5 12 q2 -3 5.5 -3 t5.5 3 M5 17 q2 -2 4 -1.5 t3 0 M19 17 q-2 -2 -4 -1.5 t-3 0 M12 11 v8" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 20 h20" stroke="#d9b26a" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- 地图节点：陶罐 -->
+    <symbol id="ic-m-jar" viewBox="0 0 24 24">
+      <path d="M8.5 4 h7 l-1 3 h-5 Z M9 7 q0 3 3 3 t3 -3 q2.5 1 3.5 4 t1 7 h-15 q0 -4 1 -7 t3.5 -4 Z" fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M6 14 q6 2 12 0" stroke="#d9b26a" stroke-width="1.2" fill="none" opacity="0.8"/>
+    </symbol>
+    <!-- 地图节点：挂锁 -->
+    <symbol id="ic-m-lock" viewBox="0 0 24 24">
+      <path d="M7 10 V7 q0 -4 5 -4 t5 4 v3" fill="none" stroke="#9fb8c4" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="#9fb8c4" stroke-width="1.8"/>
+      <circle cx="12" cy="14.6" r="1.3" fill="#9fb8c4"/>
+    </symbol>
+    <!-- 对勾（已完成徽记） -->
+    <symbol id="ic-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 l4.5 4.5 L19 7.5" fill="none" stroke="#f7e3a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 播放三角（介绍卡开始按钮） -->
+    <symbol id="ic-play" viewBox="0 0 24 24">
+      <path d="M8 5 L19 12 L8 19 Z" fill="none" stroke="#7a5a2a" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 暂停（两条竖线） -->
+    <symbol id="ic-pause" viewBox="0 0 24 24">
+      <path d="M8 5 v14 M16 5 v14" stroke="#e8c987" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- 面板四角角花 -->
+    <symbol id="ic-corner" viewBox="0 0 24 24">
+      <path d="M3 12 V6 q0 -3 3 -3 h6 M12 3 h6 q3 0 3 3 v6 M21 12 v6 q0 3 -3 3 h-6 M12 21 h-6 q-3 0 -3 -3 v-6"
+            fill="none" stroke="#d9b26a" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="12" cy="12" r="1.4" fill="#d9b26a" opacity="0.9"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ==================== 游戏主框 ==================== -->
+<div id="frame">
+  <div id="game">
+
+    <!-- ============ 页面 1：主页（对应图1） ============ -->
+    <section id="page-home" class="page">
+      <img class="home-bg" src="assets/bg_home.png" alt="">
+      <div class="fx-layer" id="home-fx"></div>
+
+      <!-- 顶部装饰条（左返回、右三个装饰钮） -->
+      <div class="home-topbar">
+        <button class="icon-btn" title="返回"><svg class="i"><use href="#ic-back"/></svg></button>
+        <div class="top-right">
+          <button class="icon-btn"><svg class="i"><use href="#ic-more"/></svg></button>
+          <button class="icon-btn"><svg class="i"><use href="#ic-circle"/></svg></button>
+          <button class="icon-btn" id="btn-mute" title="声音开关"><svg class="i"><use href="#ic-sound-on"/></svg></button>
+        </div>
+      </div>
+
+      <!-- 主标题区 -->
+      <div class="home-title">
+        <h1 class="big-title">海里捞</h1>
+        <div class="seal"><span>海</span><span>藏</span></div>
+        <div class="subtitle">深海藏岁月 · 微光护文明</div>
+      </div>
+
+      <!-- 主视觉：鲸首渔船 -->
+      <img class="hero-boat" src="assets/hero_boat.png" alt="鲸首渔船">
+
+      <!-- 六个云瓣功能按钮 -->
+      <div class="home-btns">
+        <button class="petal-btn" data-goto="map"><span class="petal-icon"><svg class="i"><use href="#ic-b-map"/></svg></span><span class="petal-label">海域首页</span></button>
+        <button class="petal-btn" data-goto="gallery"><span class="petal-icon"><svg class="i"><use href="#ic-b-gallery"/></svg></span><span class="petal-label">文物图鉴</span></button>
+        <button class="petal-btn" data-goto="backpack"><span class="petal-icon"><svg class="i"><use href="#ic-b-bag"/></svg></span><span class="petal-label">深海背包</span></button>
+        <button class="petal-btn" data-goto="workshop"><span class="petal-icon"><svg class="i"><use href="#ic-b-workshop"/></svg></span><span class="petal-label">考古工坊</span></button>
+        <button class="petal-btn" data-goto="sprite"><span class="petal-icon"><svg class="i"><use href="#ic-b-sprite"/></svg></span><span class="petal-label">沉船精灵</span></button>
+        <button class="petal-btn" data-goto="archive"><span class="petal-icon"><svg class="i"><use href="#ic-b-archive"/></svg></span><span class="petal-label">考古档案室</span></button>
+      </div>
+
+      <!-- 边角装饰 -->
+      <img class="deco-coral" src="assets/deco_coral.png" alt="">
+      <img class="deco-shell" src="assets/deco_shell.png" alt="">
+
+    </section>
+
+    <!-- ============ 页面 2：海域地图（对应图2） ============ -->
+    <section id="page-map" class="page">
+      <div class="page-bg map-bg"></div>
+      <div class="fx-layer" id="map-fx"></div>
+
+      <button class="icon-btn back-btn" id="map-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title">
+        <span class="tline"></span><h1>海域地图</h1><span class="tline"></span>
+      </div>
+      <button class="text-btn" id="map-reset">重置进度</button>
+
+      <!-- 蜿蜒沙海路径（代码绘制） -->
+      <svg id="map-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div id="map-nodes"></div>
+
+      <div class="map-bottom">
+        <div class="map-hint" id="map-hint">选择一处已解锁的海域</div>
+        <button class="main-btn" id="map-enter">进入海域</button>
+      </div>
+    </section>
+
+    <!-- ============ 页面 3：单关探查场景（对应图3） ============ -->
+    <section id="page-scene" class="page">
+      <div class="page-bg scene-bg" id="scene-bg"></div>
+      <div class="fx-layer" id="scene-fx"></div>
+
+      <!-- 顶部状态栏：深度 / 完整度 / 能量 -->
+      <div class="scene-statusbar">
+        <div class="stat-chip">
+          <span class="stat-icon"><svg class="i"><use href="#ic-st-depth"/></svg></span>
+          <span class="stat-info"><span class="stat-label">水下探查深度</span><span class="stat-value" id="chip-depth">0–10m</span></span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-icon"><svg class="i"><use href="#ic-st-int"/></svg></span>
+          <span class="stat-info">
+            <span class="stat-label">文物完整度</span>
+            <span class="stat-bar"><i id="chip-int-bar" style="width:60%"></i></span>
+            <span class="stat-value" id="chip-int">60%</span>
+          </span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-icon"><svg class="i"><use href="#ic-st-energy"/></svg></span>
+          <span class="stat-info">
+            <span class="stat-label">精灵能量</span>
+            <span class="stat-bar"><i id="chip-energy-bar" style="width:100%"></i></span>
+            <span class="stat-value" id="chip-energy">100</span>
+          </span>
+        </div>
+      </div>
+
+
+      <!-- 右侧竖排：五个环节按钮 -->
+      <div class="scene-rightrail" id="scene-btns">
+        <button class="scene-btn" data-phase="1"><svg class="i"><use href="#ic-s-sonar"/></svg><span>探照</span></button>
+        <button class="scene-btn" data-phase="3"><svg class="i"><use href="#ic-s-brush"/></svg><span>清沙</span></button>
+        <button class="scene-btn" data-phase="4"><svg class="i"><use href="#ic-s-fix"/></svg><span>加固</span></button>
+        <button class="scene-btn" data-phase="2"><svg class="i"><use href="#ic-s-pick"/></svg><span>拾取</span></button>
+        <button class="scene-btn" data-phase="5"><svg class="i"><use href="#ic-s-seal"/></svg><span>封存</span></button>
+      </div>
+
+      <!-- 中央探查舞台（每个环节在这里重新布置） -->
+      <div id="stage-wrap">
+        <div id="stage"></div>
+        <div class="stage-tags">
+          <div class="stage-tag tag-name" id="tag-name">青瓷小碗</div>
+          <div class="stage-tag tag-status" id="tag-status">待发现</div>
+        </div>
+      </div>
+
+      <!-- 底部主按钮区 -->
+      <div class="scene-bottombar">
+        <button class="main-btn" id="scene-main-btn"><svg class="i"><use href="#ic-play"/></svg><span id="scene-main-text">扫描中…</span></button>
+        <button class="soft-btn" id="scene-pause-btn">暂停观察</button>
+      </div>
+    </section>
+
+    <!-- ============ 页面 4：文物图鉴 ============ -->
+    <section id="page-gallery" class="page">
+      <div class="page-bg list-bg"></div>
+      <div class="fx-layer" id="gallery-fx"></div>
+      <button class="icon-btn back-btn" id="gallery-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title"><span class="tline"></span><h1>文物图鉴</h1><span class="tline"></span></div>
+      <div class="list-scroll" id="gallery-list"></div>
+    </section>
+
+    <!-- ============ 页面 5：深海背包 ============ -->
+    <section id="page-backpack" class="page">
+      <div class="page-bg list-bg"></div>
+      <div class="fx-layer" id="backpack-fx"></div>
+      <button class="icon-btn back-btn" id="backpack-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title"><span class="tline"></span><h1>深海背包</h1><span class="tline"></span></div>
+      <div class="list-scroll" id="backpack-list"></div>
+    </section>
+
+    <!-- ============ 页面 6：占位页（暂无可达入口，留作备用） ============ -->
+    <section id="page-placeholder" class="page">
+      <div class="page-bg list-bg"></div>
+      <div class="fx-layer" id="ph-fx"></div>
+      <button class="icon-btn back-btn" id="ph-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title"><span class="tline"></span><h1 id="ph-title">建设中</h1><span class="tline"></span></div>
+      <div class="ph-box panel-card">
+        <span class="corner c0"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c1"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c2"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c3"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <div class="ph-icon"><svg class="i"><use href="#ic-s-sonar"/></svg></div>
+        <div class="ph-main">功能建设中</div>
+        <div class="ph-sub" id="ph-desc">敬请期待</div>
+        <button class="main-btn" id="ph-home">返回主页</button>
+      </div>
+    </section>
+
+    <!-- ============ 页面 7：沉船精灵（iframe 嵌入独立模块） ============ -->
+    <section id="page-sprite" class="page">
+      <iframe id="sprite-frame" src="沉船精灵海泡/沉船精灵/index.html" title="沉船精灵"></iframe>
+    </section>
+
+    <!-- ============ 页面 9：考古工坊（iframe 嵌入考古工坊·探海寻踪模块） ============ -->
+    <section id="page-workshop" class="page">
+      <div class="page-bg list-bg"></div>
+      <div class="fx-layer" id="workshop-fx"></div>
+      <button class="icon-btn back-btn" id="workshop-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title"><span class="tline"></span><h1>考古工坊</h1><span class="tline"></span></div>
+      <div class="workshop-frame-wrap">
+        <iframe id="workshop-frame" src="打捞工坊模块/考古工坊-探海寻踪.html" title="考古工坊 · 探海寻踪"></iframe>
+      </div>
+    </section>
+
+    <!-- ============ 页面 8：考古档案室（水下考古发展历程） ============ -->
+    <section id="page-archive" class="page">
+      <div class="page-bg list-bg"></div>
+      <div class="fx-layer" id="archive-fx"></div>
+      <button class="icon-btn back-btn" id="archive-back" title="返回主页"><svg class="i"><use href="#ic-back"/></svg></button>
+      <div class="page-title"><span class="tline"></span><h1>考古档案室</h1><span class="tline"></span></div>
+      <div class="list-scroll" id="archive-list"></div>
+    </section>
+
+    <!-- ==================== 全局浮层 ==================== -->
+
+    <!-- 轻提示（toast） -->
+    <div id="toasts"></div>
+
+    <!-- 环节完成横幅 -->
+    <div id="banner"><div class="banner-main" id="banner-main"></div><div class="banner-sub" id="banner-sub"></div></div>
+
+    <!-- 环节介绍卡 -->
+    <div id="intro-card" class="overlay-panel">
+      <div class="panel-card intro-card">
+        <span class="corner c0"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c1"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c2"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c3"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <div class="intro-step" id="intro-step">环节 1 / 5</div>
+        <div class="intro-icon" id="intro-icon"></div>
+        <div class="intro-name" id="intro-name">探索感应</div>
+        <div class="intro-desc" id="intro-desc"></div>
+        <div class="intro-hint" id="intro-hint"></div>
+        <button class="main-btn" id="intro-start"><svg class="i"><use href="#ic-play"/></svg><span>开始环节</span></button>
+      </div>
+    </div>
+
+    <!-- 暂停观察层 -->
+    <div id="pause-overlay" class="overlay-panel">
+      <div class="panel-card pause-card">
+        <span class="corner c0"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c1"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c2"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c3"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <div class="pause-title">暂停观察</div>
+        <div class="pause-info" id="pause-info"></div>
+        <button class="main-btn" id="pause-resume">继续探查</button>
+        <button class="soft-btn" id="pause-map">返回地图</button>
+        <button class="text-btn" id="pause-reset">重置进度</button>
+      </div>
+    </div>
+
+    <!-- 确认框 -->
+    <div id="confirm-overlay" class="overlay-panel">
+      <div class="panel-card confirm-card">
+        <span class="corner c0"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c1"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c2"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <span class="corner c3"><svg class="i"><use href="#ic-corner"/></svg></span>
+        <div class="confirm-title" id="confirm-title"></div>
+        <div class="confirm-text" id="confirm-text"></div>
+        <div class="confirm-btns">
+          <button class="soft-btn" id="confirm-cancel">取消</button>
+          <button class="main-btn" id="confirm-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== 脚本（按顺序加载） ==================== -->
+<script src="config.js"></script>
+<script src="relics.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

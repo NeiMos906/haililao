@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-canvas-width="390" data-canvas-height="760">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>考古工坊 · 探海寻踪</title>
+<style>
+@font-face{
+  font-family:"Source Han Serif CN";
+  src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-serif-cn/source-han-serif-cn-semi-bold.otf") format("opentype");
+  font-weight:600;font-style:normal;
+}
+@font-face{
+  font-family:"Source Han Sans SC VF";
+  src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+  font-weight:400;font-style:normal;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--gold:#e9c67e;--gold-l:#f8ebc8;--gold-line:rgba(233,198,126,.52)}
+html,body{width:390px;height:760px;overflow:hidden}
+body{font-family:"Source Han Sans SC VF","PingFang SC","Microsoft YaHei",sans-serif;color:#e8f2f4;background:#06202d;position:relative}
+.stage{position:absolute;inset:0;overflow:hidden}
+.bg{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(90% 42% at 50% -6%, #2a7f95 0%, #145870 34%, rgba(9,45,64,0) 72%),
+    radial-gradient(120% 55% at 50% 108%, rgba(120,214,206,.55) 0%, rgba(52,150,158,.35) 30%, rgba(8,42,60,0) 66%),
+    linear-gradient(180deg,#0a2d45 0%,#0d3f57 30%,#0e566b 58%,#14787f 82%,#2ba39c 100%)}
+.beams{position:absolute;inset:-20% -30% 0 -30%;z-index:0;mix-blend-mode:screen;opacity:.45;
+  background:
+    linear-gradient(102deg,transparent 38%,rgba(198,240,244,.16) 40%,transparent 43%),
+    linear-gradient(96deg,transparent 52%,rgba(198,240,244,.12) 55%,transparent 59%),
+    linear-gradient(110deg,transparent 66%,rgba(212,246,246,.10) 69%,transparent 73%);
+  filter:blur(1px)}
+.seafloor{position:absolute;left:0;right:0;bottom:0;height:200px;z-index:0;
+  background:radial-gradient(60% 80% at 20% 100%,rgba(226,201,168,.42),rgba(226,201,168,0) 70%),
+    radial-gradient(50% 70% at 78% 100%,rgba(214,232,214,.34),rgba(214,232,214,0) 72%),
+    linear-gradient(0deg,rgba(240,245,230,.5),rgba(240,245,230,0) 85%)}
+.particles{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pt{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95),rgba(255,232,180,.35) 45%,rgba(255,232,180,0) 70%)}
+
+.screen{position:absolute;inset:0;z-index:2;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+.gbtn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(226,244,246,.22),rgba(10,45,64,.30));
+  border:1px solid rgba(236,214,170,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 6px 14px rgba(0,12,22,.30);
+  backdrop-filter:blur(8px);cursor:pointer;transition:.2s;color:#f2e2b8;flex:none}
+.gbtn:active{transform:scale(.94)}
+.gbtn svg{width:17px;height:17px}
+.gbtn.wide{width:46px;border-radius:20px}
+.topbar{display:flex;align-items:center;gap:8px;padding:14px 16px 0;flex:none}
+.spacer{flex:1}
+.tagline{font-family:"Source Han Serif CN","Songti SC",serif;font-size:12px;letter-spacing:.18em;color:rgba(248,232,190,.9)}
+
+/* 首页 */
+.titlewrap{text-align:center;margin-top:2px}
+.arttitle{width:300px;display:block;margin:0 auto;filter:drop-shadow(0 6px 18px rgba(214,168,84,.35))}
+.subline{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:-2px}
+.subline i{display:block;width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-line),transparent)}
+.subline span{font-family:"Source Han Serif CN","Songti SC",serif;font-size:13px;letter-spacing:.22em;color:#f0d9a7;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.hero{position:relative;margin:10px 14px 0;height:236px;border-radius:20px;overflow:hidden;cursor:pointer;
+  border:1px solid rgba(246,226,180,.55);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 30px rgba(0,14,24,.42),0 0 26px rgba(20,120,130,.22);
+  transition:transform .3s}
+.hero:active{transform:scale(.985)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 9s linear}
+.hero:hover img{transform:scale(1.07)}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,36,.08) 0%,rgba(4,24,36,0) 34%,rgba(4,24,36,.6) 100%)}
+.hero .cap{position:absolute;left:15px;bottom:14px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:14.5px;letter-spacing:.15em;color:#fbeac2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero .kicker{position:absolute;left:15px;top:13px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:10.5px;letter-spacing:.2em;color:rgba(255,244,220,.9);
+  padding:4px 9px;border-radius:11px;border:1px solid rgba(255,240,208,.30);background:rgba(6,32,46,.32);backdrop-filter:blur(6px)}
+.cta{position:absolute;right:13px;bottom:12px;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:17px;cursor:pointer;
+  font-family:"Source Han Serif CN","Songti SC",serif;font-size:13px;letter-spacing:.12em;color:#12303f;
+  background:linear-gradient(180deg,#f9edc9,#ddb676);border:1px solid #fdf3d5;
+  box-shadow:0 6px 16px rgba(0,14,24,.4),0 0 20px rgba(246,220,156,.55);transition:.2s;z-index:2}
+.cta:active{transform:scale(.95)}
+.cta .tri{width:0;height:0;border-left:6px solid #17414f;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+
+.cards{margin:9px 14px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{display:flex;align-items:center;gap:9px;padding:9px 10px;min-height:60px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(150deg,rgba(228,246,246,.20),rgba(9,44,62,.34));
+  border:1px solid rgba(240,220,175,.40);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 18px rgba(0,14,22,.26);
+  backdrop-filter:blur(8px);transition:transform .22s,box-shadow .22s}
+.card:active{transform:scale(.97)}
+.card h3{font-family:"Source Han Serif CN","Songti SC",serif;font-size:13.5px;letter-spacing:.05em;color:#fbf3dd;line-height:1.15}
+.card p{font-size:10.5px;color:rgba(224,240,240,.72);margin-top:3px}
+.ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 35%,rgba(250,235,200,.30),rgba(10,50,66,.10));
+  border:1px solid rgba(242,222,180,.45);color:#f5e2b6}
+.ic svg{width:17px;height:17px}
+.actions{display:flex;gap:12px;justify-content:center;margin-top:13px}
+.abtn{position:relative;overflow:hidden;padding:9px 24px;border-radius:18px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:14px;letter-spacing:.14em;color:#f8e8be;cursor:pointer;
+  background:linear-gradient(180deg,rgba(24,74,96,.86),rgba(9,44,62,.92));border:1px solid rgba(243,222,178,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(0,14,24,.36);transition:.22s}
+.abtn:active{transform:scale(.96)}
+.decor{position:absolute;left:0;right:0;bottom:-10px;height:120px;z-index:1;pointer-events:none}
+.decor svg{position:absolute;bottom:0}
+.coral{left:-8px;width:120px;opacity:.85}
+.shell{right:-4px;width:96px;opacity:.92}
+
+/* 关卡地图 */
+.maptitle{text-align:center;padding:0 16px;margin-top:18px}
+.maptitle h1{font-family:"Source Han Serif CN","Songti SC",serif;font-size:26px;letter-spacing:.18em;color:#fbefcd;text-shadow:0 4px 18px rgba(212,168,88,.4)}
+.maptitle p{font-size:11px;letter-spacing:.18em;color:rgba(240,220,180,.75);margin-top:8px}
+.levels{margin:22px 16px 0;display:flex;flex-direction:column;gap:12px}
+.lvl{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;cursor:pointer;
+  background:linear-gradient(150deg,rgba(226,244,246,.18),rgba(8,40,56,.36));
+  border:1px solid rgba(240,220,175,.36);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 22px rgba(0,12,20,.3);
+  backdrop-filter:blur(8px);transition:.24s}
+.lvl:active{transform:scale(.98)}
+.lvl.locked{opacity:.55;cursor:not-allowed}
+.lvl .no{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Source Han Serif CN","Songti SC",serif;font-size:18px;color:#f8e8be;
+  background:radial-gradient(circle at 45% 30%,rgba(246,226,180,.35),rgba(12,52,68,.3));
+  border:1px solid rgba(242,222,180,.5)}
+.lvl.done .no{background:linear-gradient(180deg,#f8ecc8,#dcb474);color:#12303f;border-color:#fdf3d5}
+.lvl .info{flex:1;min-width:0}
+.lvl h4{font-family:"Source Han Serif CN","Songti SC",serif;font-size:15px;letter-spacing:.06em;color:#fbf3dd}
+.lvl p{font-size:10.5px;color:rgba(222,238,238,.68);margin-top:4px}
+.lvl .star{font-size:12px;letter-spacing:.1em;color:#f4d692;flex:none}
+.lvl .star .off{color:rgba(240,220,180,.25)}
+.mapfoot{margin-top:auto;padding:0 16px 22px;text-align:center}
+.ghost{padding:9px 20px;border-radius:17px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:13px;letter-spacing:.14em;color:#f2e2b8;
+  border:1px solid rgba(240,220,175,.45);background:rgba(255,255,255,.05);cursor:pointer;display:inline-block}
+.ghost:active{transform:scale(.96)}
+
+/* 关卡内 */
+.hud{display:flex;align-items:center;gap:10px;padding:14px 16px 0;flex:none}
+.hud .chip{font-family:"Source Han Serif CN","Songti SC",serif;font-size:11px;letter-spacing:.14em;color:#f6e4ba;
+  padding:4px 10px;border-radius:12px;border:1px solid rgba(240,220,180,.36);background:rgba(8,38,54,.4)}
+.hud .name{font-family:"Source Han Serif CN","Songti SC",serif;font-size:14px;letter-spacing:.1em;color:#fbefcd;flex:1}
+.hud .sc{font-size:11px;color:#f4d692;letter-spacing:.06em}
+.panel{flex:1;overflow:hidden;padding:12px 16px 0;display:flex;flex-direction:column}
+.hint{flex:none;margin:8px 14px 16px;padding:10px 13px;border-radius:12px;font-size:11.5px;line-height:1.6;color:#f3e6c6;
+  background:linear-gradient(150deg,rgba(14,52,68,.7),rgba(6,30,44,.8));border:1px solid rgba(240,218,176,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);min-height:52px;display:flex;align-items:center;gap:8px}
+.hint b{color:#fdf0c6}
+.hint .dot{flex:none;width:6px;height:6px;border-radius:50%;background:#f4d692;box-shadow:0 0 10px rgba(244,214,146,.9)}
+
+/* L1 */
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pick{position:relative;padding:11px 10px;border-radius:13px;min-height:104px;cursor:pointer;
+  background:linear-gradient(155deg,rgba(228,246,246,.16),rgba(8,40,56,.3));
+  border:1px solid rgba(240,220,175,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+  transition:.24s;display:flex;flex-direction:column;gap:6px}
+.pick:active{transform:scale(.97)}
+.pick .pic{width:26px;height:26px;color:#f5e2b6}
+.pick h5{font-family:"Source Han Serif CN","Songti SC",serif;font-size:13px;color:#fbf3dd;letter-spacing:.04em}
+.pick p{font-size:10px;line-height:1.5;color:rgba(222,238,238,.66)}
+.pick.ok{border-color:rgba(246,226,180,.9);background:linear-gradient(155deg,rgba(246,226,180,.22),rgba(20,80,88,.4));box-shadow:0 0 18px rgba(244,216,150,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.pick.ok::after{content:"✓";position:absolute;right:8px;top:6px;font-size:13px;color:#fbeec4}
+.pick.bad{animation:shake .4s;border-color:rgba(236,140,120,.8)}
+.pick.no{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+.pick.no::after{content:"✗";position:absolute;right:8px;top:5px;font-size:13px;color:rgba(238,150,130,.9)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* L2 */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.col{display:flex;flex-direction:column;gap:9px}
+.colhead{font-size:10.5px;letter-spacing:.14em;color:rgba(240,220,180,.7);text-align:center;margin-bottom:1px;font-family:"Source Han Serif CN","Songti SC",serif}
+.node{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 9px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(150deg,rgba(226,244,246,.16),rgba(8,40,56,.32));
+  border:1px solid rgba(240,220,175,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:.22s}
+.node:active{transform:scale(.97)}
+.node.sel{border-color:rgba(250,232,190,.95);box-shadow:0 0 16px rgba(244,216,150,.45),inset 0 1px 0 rgba(255,255,255,.3);background:linear-gradient(150deg,rgba(246,226,180,.2),rgba(20,80,88,.4))}
+.node.ok{border-color:rgba(246,226,180,.85);opacity:.95}
+.node.ok::after{content:"✓";position:absolute;right:6px;top:5px}
+.node .ni{width:20px;height:20px;color:#f5e2b6}
+.node h5{font-family:"Source Han Serif CN","Songti SC",serif;font-size:11.5px;color:#fbf3dd;line-height:1.3}
+.node p{font-size:9px;line-height:1.4;color:rgba(222,238,238,.62)}
+.node.bad{animation:shake .4s;border-color:rgba(236,140,120,.8)}
+
+/* L3 */
+.qcard{padding:12px 14px;border-radius:14px;border:1px solid rgba(240,220,175,.35);flex:none;
+  background:linear-gradient(150deg,rgba(226,244,246,.14),rgba(8,40,56,.34))}
+.qcard .qn{font-size:10px;letter-spacing:.16em;color:rgba(240,220,180,.8)}
+.qcard p{font-family:"Source Han Serif CN","Songti SC",serif;font-size:14px;line-height:1.5;color:#fbefcd;margin-top:6px}
+.seagrid{position:relative;margin:12px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:250px}
+.cell{aspect-ratio:1/1;border-radius:5px;background:rgba(64,160,170,.12);border:1px solid rgba(160,220,220,.18);transition:.4s}
+.cell.hi{background:rgba(244,214,146,.42);border-color:rgba(253,240,200,.85);box-shadow:0 0 10px rgba(244,214,146,.45)}
+.cell.pt{background:rgba(244,214,146,.9);box-shadow:0 0 14px rgba(244,214,146,.9)}
+.opts{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.opt{padding:11px 14px;border-radius:12px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:13.5px;letter-spacing:.05em;color:#f6e6c2;
+  background:linear-gradient(150deg,rgba(24,74,96,.7),rgba(9,44,62,.8));border:1px solid rgba(240,220,175,.34);cursor:pointer;transition:.22s}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:linear-gradient(180deg,#f8ecc8,#dfb878);color:#12303f;border-color:#fdf3d5}
+.opt.bad{animation:shake .4s;border-color:rgba(236,140,120,.8)}
+
+/* L4 */
+.dig{position:relative;height:196px;border-radius:16px;overflow:hidden;border:1px solid rgba(246,226,180,.5);flex:none}
+.dig img{width:100%;height:100%;object-fit:cover}
+.dig .silt{position:absolute;inset:0;transition:opacity .34s ease,transform .34s ease;transform-origin:50% 100%}
+.dig .silt img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.95)}
+.dig .silt .lab{position:absolute;left:9px;bottom:8px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:9.5px;letter-spacing:.14em;
+  color:#f9edcb;background:rgba(7,30,42,.62);padding:3px 8px;border-radius:9px;border:1px solid rgba(240,220,180,.32);backdrop-filter:blur(4px)}
+.dig .found{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-family:"Source Han Serif CN","Songti SC",serif;font-size:12px;letter-spacing:.2em;color:#fdf0c6;opacity:0;transition:.4s}
+.dig .found.on{opacity:1}
+.digbar{display:flex;align-items:center;gap:8px;margin-top:12px;flex:none}
+.digbar .track{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(240,220,175,.25)}
+.digbar .fill{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#f9edc9,#dcb474);transition:width .25s}
+.digbar .num{font-size:10.5px;color:rgba(240,220,180,.8);letter-spacing:.06em}
+.digbtn{margin-top:12px;padding:12px;border-radius:15px;text-align:center;font-family:"Source Han Serif CN","Songti SC",serif;font-size:14px;letter-spacing:.16em;
+  color:#12303f;background:linear-gradient(180deg,#f9edc9,#ddb676);border:1px solid #fdf3d5;cursor:pointer;flex:none;
+  box-shadow:0 6px 18px rgba(0,14,24,.35),0 0 20px rgba(246,220,156,.4)}
+.digbtn:active{transform:scale(.98)}
+
+/* 结算 */
+.layer{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:0 24px}
+.layer.on{display:flex}
+.lmask{position:absolute;inset:0;background:rgba(3,18,28,.72);backdrop-filter:blur(7px);animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.rbox{position:relative;width:100%;padding:22px 20px 18px;border-radius:20px;text-align:center;
+  background:linear-gradient(180deg,rgba(16,58,76,.96),rgba(6,26,38,.98));
+  border:1px solid rgba(243,226,186,.55);
+  box-shadow:0 20px 50px rgba(0,10,18,.6),inset 0 1px 0 rgba(255,255,255,.15);animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.rbox .cap{font-size:10.5px;letter-spacing:.24em;color:rgba(240,220,180,.8)}
+.rbox h3{font-family:"Source Han Serif CN","Songti SC",serif;font-size:23px;letter-spacing:.16em;color:#fbefcd;margin-top:8px}
+.rstars{font-size:17px;letter-spacing:.16em;color:#f4d692;margin-top:10px}
+.rstars .off{color:rgba(240,220,180,.22)}
+.rscore{font-family:"Source Han Serif CN","Songti SC",serif;font-size:12px;color:rgba(226,240,240,.75);margin-top:6px;letter-spacing:.08em}
+.rknow{margin-top:14px;padding:11px 13px;border-radius:12px;text-align:left;font-size:11.5px;line-height:1.7;color:rgba(230,242,240,.86);
+  background:linear-gradient(150deg,rgba(226,244,246,.1),rgba(8,38,54,.3));border:1px solid rgba(238,218,176,.26)}
+.rknow b{color:#f6e4ba;font-family:"Source Han Serif CN","Songti SC",serif;letter-spacing:.06em}
+.rbtn{margin-top:16px;padding:11px;border-radius:15px;font-family:"Source Han Serif CN","Songti SC",serif;font-size:14.5px;letter-spacing:.16em;
+  color:#12303f;background:linear-gradient(180deg,#f9edc9,#ddb676);border:1px solid #fdf3d5;cursor:pointer}
+.rbtn:active{transform:scale(.97)}
+.rlink{margin-top:9px;font-size:11px;color:rgba(240,220,180,.7);letter-spacing:.1em;cursor:pointer}
+
+.rbox{max-height:86%;overflow-y:auto}
+.small{font-size:11px;line-height:1.75;color:rgba(226,240,240,.82);text-align:left;margin-top:7px}
+.small b{color:#f6e4ba}
+.gimg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.gi{position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(240,220,175,.35);background:rgba(6,30,44,.6);height:104px}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi .lb{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;font-size:9.5px;line-height:1.35;letter-spacing:.03em;color:#f7eccf;
+  background:linear-gradient(0deg,rgba(4,22,32,.92),rgba(4,22,32,.55) 60%,rgba(4,22,32,0));text-align:left}
+.gi .lb b{display:block;font-family:"Source Han Serif CN","Songti SC",serif;font-size:10.5px;letter-spacing:.06em;color:#fdf0c6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg"></div>
+  <div class="beams"></div>
+  <div class="seafloor"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- ========== 首页 ========== -->
+  <section class="screen on" id="scr-home">
+    <div class="topbar">
+      <div class="gbtn" data-act="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 5.5 8 12l6.5 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="spacer"></div>
+      <div class="tagline">水下考古 · 探海寻踪</div>
+    </div>
+    <div class="titlewrap">
+      <img class="arttitle" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PGkCb0RUkoclsWxFYovciWLmn9i" alt="考古工坊">
+      <div class="subline"><i></i><span>循法入海 · 以器证史</span><i></i></div>
+    </div>
+
+    <figure class="hero" id="hero">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FQJ6bzRuIof9AgxJlWrcsXxSnZd" alt="考古工坊主视觉">
+      <div class="veil"></div>
+      <div class="kicker">物探调查</div>
+      <div class="cap">物探先行 · 定位遗存</div>
+      <div class="cta" id="ctaPlay"><span class="tri"></span>入海勘探</div>
+    </figure>
+
+    <div class="cards" id="homeCards"></div>
+
+    <div class="actions">
+      <div class="abtn" data-act="archive">方法档案</div>
+      <div class="abtn" data-act="gear">装备图鉴</div>
+    </div>
+
+    <div class="decor">
+      <svg class="coral" viewBox="0 0 120 130" fill="none">
+        <g stroke="rgba(247,206,206,.95)" stroke-width="5" stroke-linecap="round">
+          <path d="M18 128c2-20 6-32 12-44 5-10 4-20 0-30"/>
+          <path d="M30 128c0-26 8-40 18-52 6-8 9-18 8-28"/>
+          <path d="M44 128c-2-18 2-32 10-44 5-7 6-14 4-22"/>
+          <path d="M12 84c-6-4-9-10-8-18"/><path d="M46 86c7-2 12-8 12-16"/>
+        </g>
+        <g fill="rgba(255,235,235,.75)"><circle cx="30" cy="54" r="5"/><circle cx="48" cy="58" r="4"/><circle cx="14" cy="66" r="3.6"/><circle cx="58" cy="70" r="3"/></g>
+      </svg>
+      <svg class="shell" viewBox="0 0 110 110" fill="none">
+        <path d="M55 96c-20 0-36-13-38-30 1-6 5-8 9-5l4 3 3-9c1-4 5-5 8-2l4 4 2-9c1-4 5-4 7 0l3 9 5-5c3-3 7-1 7 4 0 25-15 40-34 40Z" fill="rgba(250,248,240,.92)"/>
+        <g stroke="rgba(198,174,140,.55)" stroke-width="1.4"><path d="M55 96c-6-12-8-26-6-38"/><path d="M55 96c2-13 1-27-3-38"/><path d="M55 96c9-10 15-23 16-35"/><path d="M55 96c-14-8-22-19-25-30"/></g>
+        <path d="M55 96c-20 0-36-13-38-30 1-6 5-8 9-5l4 3 3-9c1-4 5-5 8-2l4 4 2-9c1-4 5-4 7 0l3 9 5-5c3-3 7-1 7 4 0 25-15 40-34 40Z" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========== 关卡地图 ========== -->
+  <section class="screen" id="scr-map">
+    <div class="topbar">
+      <div class="gbtn" data-act="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 5.5 8 12l6.5 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="spacer"></div>
+      <div class="tagline" id="mapScore">总分 0 / 100</div>
+    </div>
+    <div class="maptitle">
+      <h1>探海寻踪</h1>
+      <p>四关走完一次完整的水下考古调查</p>
+    </div>
+    <div class="levels" id="levelList"></div>
+    <div class="mapfoot"><div class="ghost" data-act="home">返回工坊</div></div>
+  </section>
+
+  <!-- ========== 关卡内 ========== -->
+  <section class="screen" id="scr-play">
+    <div class="hud">
+      <div class="gbtn" data-act="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 5.5 8 12l6.5 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="chip" id="hudNo">第 1 关</div>
+      <div class="name" id="hudName">文献踏勘</div>
+      <div class="sc" id="hudScore">0 / 25</div>
+    </div>
+    <div class="panel" id="panel"></div>
+    <div class="hint" id="hint"><span class="dot"></span><span id="hintText">点击任意“线索卡”，筛出三条有据可查的真线索。</span></div>
+  </section>
+
+  <div class="layer" id="layer">
+    <div class="lmask" id="lmask"></div>
+    <div class="rbox" id="rbox"></div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  scroll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke-linecap="round"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 7.5h15v9h-8l-4 3v-3h-3z" stroke-linejoin="round"/><path d="M8 11h8M8 13.5h5" stroke-linecap="round"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.4v3.4M12 18.2v3.4M2.4 12h3.4M18.2 12h3.4" stroke-linecap="round"/></svg>',
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.6" y="6" width="16.8" height="12" rx="2"/><path d="M7.2 6v12M16.8 6v12M3.6 10.5h3.6M3.6 13.5h3.6M16.8 10.5h3.6M16.8 13.5h3.6" stroke-linecap="round" opacity=".75"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 4 2.3 4.9 5.3.6-3.9 3.7 1 5.3-4.7-2.6-4.7 2.6 1-5.3L4.4 9.5l5.3-.6z" stroke-linejoin="round"/></svg>',
+  question:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.4c-.9.4-1.2 1-1.2 1.9" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></svg>',
+  sonar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20v-7" stroke-linecap="round"/><path d="M6.5 16.5a7 7 0 0 1 11 0" stroke-linecap="round"/><path d="M4 13.8a11 11 0 0 1 16 0" stroke-linecap="round" opacity=".6"/><circle cx="12" cy="20" r="1.2"/></svg>',
+  beams:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 5h16" stroke-linecap="round"/><path d="M6 9v10M10 9v7M14 9v9M18 9v5" stroke-linecap="round"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 8.5c2.6-1.6 5-1.6 8 0s5.4 1.6 8 0" stroke-linecap="round"/><path d="M4 12.5c2.6-1.6 5-1.6 8 0s5.4 1.6 8 0" stroke-linecap="round" opacity=".8"/><path d="M4 16.5c2.6-1.6 5-1.6 8 0s5.4 1.6 8 0" stroke-linecap="round" opacity=".6"/></svg>',
+  magnet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="3" ry="7"/><path d="M12 3.2v3M12 17.8v3" stroke-linecap="round"/></svg>',
+  wreck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 15.5c2 2.2 4 2.2 6 0s4-2.2 6 0 3.4 1.4 4 .4" stroke-linecap="round"/><path d="M4.8 15.2 6.6 8h11l1.8 7.2" stroke-linecap="round"/><path d="M12 8V3.4M9 6h6" stroke-linecap="round" opacity=".8"/></svg>',
+  circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="7.4" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  line:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 8h14M5 16h14" stroke-linecap="round"/><path d="M9 8v4.2M15 16v-4.2" stroke-linecap="round" opacity=".7"/></svg>',
+  gridicon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4.5" y="4.5" width="15" height="15" rx="1.6"/><path d="M9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15" opacity=".7"/></svg>',
+  ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="8.5" width="16" height="7" rx="1.4"/><path d="M7.5 8.5v3M11 8.5v2.2M14.5 8.5v3M18 8.5v2.2" stroke-linecap="round" opacity=".8"/></svg>',
+  platform:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 10h14" stroke-linecap="round"/><path d="M6.5 10v6M17.5 10v6" stroke-linecap="round" opacity=".8"/><path d="M6.5 16 4 18.5M17.5 16l2.5 2.5" stroke-linecap="round" opacity=".65"/><path d="M9 7.4h6" stroke-linecap="round"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 9.5h14l-1.2 7.5H6.2z" stroke-linejoin="round"/><path d="M12 5v4.5" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.4"/></svg>',
+  dive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5.5 12a6.5 6.5 0 0 1 13 0v3.4a3.4 3.4 0 0 1-3.4 3.4H9a3.5 3.5 0 0 1-3.5-3.5z" stroke-linejoin="round"/><circle cx="12" cy="11.4" r="3.1"/><path d="M12 2.6v2.2" stroke-linecap="round"/></svg>'
+};
+
+const CHAPTERS = [
+  {name:'前期调查',sub:'案头循档 · 海上定标',icon:'scroll',
+   know:[['文献与口碑','资料查阅与走访踏勘相结合、相印证，先筛出有据可查的疑点水域。'],
+         ['物标定位','参照坐标法以两组参照物叠标定位；水上测角法用六分仪、经纬仪、全站仪测三线夹角交会。'],
+         ['声学定位','长基线、短基线、超短基线，把潜水员与潜器的水下位置换算到统一坐标。']]},
+  {name:'物探调查',sub:'物探先行 · 定位遗存',icon:'sonar',
+   know:[['声学探测','声呐主动发射声波，测算回波时长或强度变化，探测水下乃至淤埋海床下的物体。'],
+         ['四件主力','侧扫声呐成像、多波束测深成三维地形、浅地层剖面仪探浅层沉积、海洋磁力仪探铁磁体。'],
+         ['补充手段','探地雷达以电磁波无损探查；HOV、ROV、AUV 三类潜水器突破水压与下潜时长限制。']]},
+  {name:'潜水调查',sub:'循法潜搜 · 目验遗存',icon:'dive',
+   know:[['装备','面镜、呼吸管、气瓶、脚蹼、潜水服，配 BCD、调节器、三联表、电脑表、象拔与压铅。'],
+         ['搜索五法','圆周（圈游）、直线（泳道）、矩形（网格）、拖曳、随机，按底质、能见度、水流与尺度择用。'],
+         ['原则','先物探后潜水，逐圈逐道推进，确保覆盖无缝、定位可复返。']]},
+  {name:'发掘提取',sub:'平台作业 · 起提取材',icon:'platform',
+   know:[['工作平台','四锚泊于遗址上方的浮体，分上下水、吊装、材料加工、充气、文物登记、库房、文保室、生活区。'],
+         ['清淤与测绘','空压机配抽泥管、过滤网揭露遗址；距离、角度加距离、矩形坐标法完成平面测绘。'],
+         ['船体提取','结构糟朽取拆解，运输受限取分段截断，保存较好取整体提取（抬撬／托底／沉箱）。']]},
+];
+
+const LEVELS = [
+  {name:'文献踏勘',goal:'从六条线索里筛出三条有据可查的真线索',
+   know:'水下考古调查的第一步是资料查阅与走访踏勘相结合、相印证：地方志、旧海图、渔民“网挂”口述互为证据，影视桥段与口头传说不能作为立项依据。'},
+  {name:'物探配对',goal:'把三类水下目标，配给真正能发现它的设备',
+   know:'声呐主动向水下发射声波，测算回波的返回时长与强度变化来探测目标；磁力仪测地磁场变化找铁磁体，浅地层剖面仪判断淤埋深度，多波束测深给出三维地形。'},
+  {name:'水下搜索',goal:'按能见度、水流与范围，为疑点选对搜索法',
+   know:'圆周、直线、矩形、拖曳、随机五种搜索法各有适用条件：小范围用圈游，狭长水域用泳道，大面积无缝覆盖用矩形网格。'},
+  {name:'发掘提取',goal:'抽沙清淤露出船体，再按保存状况定提取方式',
+   know:'船体提取视保存状况而定：结构已破坏、船材糟朽取拆解逐件出水；运输或起吊能力不足取分段截断；整体保存较好取整体提取，抬撬法以多船起浮、辅以扳正与封舱抽水。'},
+];
+
+const state = {scores:[0,0,0,0], stars:[0,0,0,0], unlocked:0, cur:0, mistakes:0};
+const S = id=>document.getElementById(id);
+
+/* ---------- 通用 ---------- */
+function showScreen(n){['home','map','play'].forEach(k=>S('scr-'+k).classList.toggle('on',k===n));}
+function hint(t){S('hintText').innerHTML=t;}
+function curScore(){return Math.max(25-state.mistakes*5,0);}
+function hud(){S('hudNo').textContent='第 '+(state.cur+1)+' 关';S('hudName').textContent=LEVELS[state.cur].name;
+  S('hudScore').textContent=curScore()+' / 25';}
+function closeLayer(){S('layer').classList.remove('on');}
+S('lmask').onclick=closeLayer;
+
+/* ---------- 首页 ---------- */
+S('homeCards').innerHTML = CHAPTERS.map((c,i)=>
+  '<div class="card" data-ch="'+i+'"><div class="ic">'+ICONS[c.icon]+'</div><div><h3>'+c.name+'</h3><p>'+c.sub+'</p></div></div>'
+).join('');
+S('homeCards').onclick=e=>{
+  const c=e.target.closest('[data-ch]'); if(!c) return;
+  const i=+c.dataset.ch;
+  openChapter(i);
+};
+function openChapter(i){
+  const c=CHAPTERS[i];
+  const body=c.know.map(([h,p])=>'<div class="rknow"><b>'+h+'</b><div class="small">'+p+'</div></div>').join('');
+  S('rbox').innerHTML='<div class="cap">考 古 工 坊 · 第 '+(i+1)+' 关</div><h3>'+c.name+'</h3><div class="small" style="text-align:center;margin-top:2px">'+c.sub+'</div>'
+    +body+'<div class="rbtn" id="goLvl">进入关卡</div><div class="rlink" id="closeInfo">收起</div>';
+  S('layer').classList.add('on');
+  S('goLvl').onclick=()=>{closeLayer();
+    if(i<=state.unlocked) startLevel(i); else {renderMap();showScreen('map');}};
+  S('closeInfo').onclick=closeLayer;
+}
+
+S('ctaPlay').onclick=()=>{renderMap();showScreen('map');};
+S('hero').onclick=()=>{renderMap();showScreen('map');};
+
+document.querySelectorAll('[data-act]').forEach(el=>{
+  const a=el.dataset.act;
+  el.onclick=()=>{
+    if(a==='home'){showScreen('home');}
+    if(a==='map'){closeLayer();renderMap();showScreen('map');}
+    if(a==='help'){openHelp();}
+    if(a==='archive'){openArchive();}
+    if(a==='gear'){openGear();}
+  };
+});
+
+/* ---------- 地图 ---------- */
+function starsText(n){
+  let s='';
+  for(let i=0;i<3;i++) s+= i<n?'★':'<span class="off">★</span>';
+  return s;
+}
+function renderMap(){
+  S('mapScore').textContent='总分 '+state.scores.reduce((a,b)=>a+b,0)+' / 100';
+  S('levelList').innerHTML=LEVELS.map((l,i)=>{
+    const locked=i>state.unlocked, done=state.stars[i]>0;
+    return '<div class="lvl'+(locked?' locked':'')+(done?' done':'')+'" data-lv="'+i+'">'+
+      '<div class="no">'+(locked?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:15px;height:15px"><rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5" stroke-linecap="round"/></svg>':(i+1))+'</div>'+
+      '<div class="info"><h4>'+l.name+'</h4><p>'+l.goal+'</p></div>'+
+      '<div class="star">'+(locked?'未解锁':starsText(state.stars[i]))+'</div></div>';
+  }).join('');
+  S('levelList').onclick=e=>{
+    const c=e.target.closest('[data-lv]'); if(!c) return;
+    const i=+c.dataset.lv;
+    if(i>state.unlocked) return;
+    startLevel(i);
+  };
+}
+
+/* ---------- 关卡 ---------- */
+function startLevel(i){
+  state.cur=i; state.mistakes=0; state.answered=0;
+  closeLayer(); hud(); showScreen('play'); S('panel').innerHTML='';
+  if(i===0) buildDoc();
+  if(i===1) buildPairs();
+  if(i===2) buildSearch(0);
+  if(i===3) buildDig();
+}
+function wrong(msg){state.mistakes++;hud();hint(msg);}
+function complete(){
+  const sc=curScore();
+  const st = sc>=25?3 : sc>=18?2 : 1;
+  state.scores[state.cur]=sc; state.stars[state.cur]=st;
+  state.unlocked=Math.max(state.unlocked, state.cur+1);
+  const isLast = state.cur===LEVELS.length-1;
+  const total=state.scores.reduce((a,b)=>a+b,0);
+  S('rbox').innerHTML='<div class="cap">第 '+(state.cur+1)+' 关 · 完成</div><h3>'+LEVELS[state.cur].name+'</h3>'+
+    '<div class="rstars">'+starsText(st).replace(/<span class="off">★<\/span>/g,'<span class="off">★</span>')+'</div>'+
+    '<div class="rscore">本关 '+sc+' 分 · 累计 '+total+' 分</div>'+
+    '<div class="rknow"><b>知识卡</b><div class="small">'+LEVELS[state.cur].know+'</div></div>'+
+    '<div class="rbtn" id="rNext">'+(isLast?'查看总评':'进入下一关')+'</div>'+
+    '<div class="rlink" id="rMap">返回关卡地图</div>';
+  S('layer').classList.add('on');
+  S('rMap').onclick=()=>{closeLayer();renderMap();showScreen('map');};
+  S('rNext').onclick=()=>{
+    closeLayer();
+    if(isLast){endGame();}else{startLevel(state.cur+1);}
+  };
+}
+
+/* L1 文献踏勘 */
+const DOC=[
+  {ok:1,i:'scroll',t:'地方志',d:'《海澄县志》记万历年间商船遇风覆没'},
+  {ok:1,i:'chat',t:'渔民口述',d:'这一带拖网常“挂底”，带出过木构件'},
+  {ok:1,i:'target',t:'旧海图',d:'清代海图标注的旧航道与礁区'},
+  {ok:0,i:'film',t:'影视桥段',d:'电视剧里“宝船藏宝”的情节'},
+  {ok:0,i:'gear',t:'网红直播',d:'直播说水下有金光，无任何记录'},
+  {ok:0,i:'question',t:'口头传说',d:'“龙王庙下沉有金船”，仅口耳相传'}
+];
+function buildDoc(){
+  const items=DOC.slice().sort(()=>Math.random()-0.5);
+  S('panel').innerHTML='<div class="pickgrid">'+items.map((c,k)=>
+    '<div class="pick" data-k="'+k+'"><div class="pic">'+ICONS[c.i]+'</div><h5>'+c.t+'</h5><p>'+c.d+'</p></div>'
+  ).join('')+'</div>';
+  let found=0;
+  hint('从档案、旧海图与口述里找线索；影视情节与无据传说不是调查依据。');
+  S('panel').querySelectorAll('.pick').forEach(el=>{
+    el.onclick=()=>{
+      if(el.classList.contains('ok')||el.classList.contains('no')) return;
+      const c=items[+el.dataset.k];
+      if(c.ok){
+        el.classList.add('ok'); found++; state.answered=found;
+        hint('✓ '+c.t+'：'+c.d+' —— 与另一条线索相互印证。');
+        if(found===3) setTimeout(complete,420);
+      }else{
+        el.classList.add('bad'); wrong('✗ '+c.t+' 没有文献或实物依据，不能作为调查立项的线索。');
+        setTimeout(()=>{el.classList.remove('bad');el.classList.add('no');},420);
+      }
+    };
+  });
+}
+
+/* L2 物探配对 */
+const TARGETS=[
+  {i:'wreck',t:'铁壳沉船',d:'铁锚、炮械、铁质船壳'},
+  {i:'layers',t:'淤埋海床下的木船',d:'被泥沙覆盖，肉眼看不见'},
+  {i:'beams',t:'大范围海底地形',d:'起伏、隆起与洼地'}
+];
+const DEVICES=[
+  {key:0,i:'magnet',t:'海洋磁力仪',d:'测地磁场强度变化'},
+  {key:1,i:'layers',t:'浅地层剖面仪',d:'连续走航探浅层沉积'},
+  {key:2,i:'beams',t:'多波束测深',d:'测宽度内目标形状高低'}
+];
+const PAIR_WHY={
+  0:'铁磁体会让地磁场强度发生变化，磁力仪正是为它而生。',
+  1:'浅地层剖面仪用回声连续走航，能判断沉船是否被泥沙淤埋、埋深多少。',
+  2:'多波束测深一次覆盖航线宽度，生成三维地形与等深线。'
+};
+function buildPairs(){
+  const devs=DEVICES.slice().sort(()=>Math.random()-0.5);
+  S('panel').innerHTML='<div class="pairs">'+
+    '<div class="col"><div class="colhead">水 下 目 标</div>'+TARGETS.map((t,i)=>
+      '<div class="node" data-t="'+i+'"><div class="ni">'+ICONS[t.i]+'</div><h5>'+t.t+'</h5><p>'+t.d+'</p></div>').join('')+'</div>'+
+    '<div class="col"><div class="colhead">物 探 设 备</div>'+devs.map(d=>
+      '<div class="node" data-k="'+d.key+'"><div class="ni">'+ICONS[d.i]+'</div><h5>'+d.t+'</h5><p>'+d.d+'</p></div>').join('')+'</div>'+
+    '</div>';
+  hint('先点左边的目标，再点右边能发现它的设备。');
+  let sel=null, pairs=0;
+  S('panel').querySelectorAll('[data-t]').forEach(el=>{
+    el.onclick=()=>{
+      if(el.classList.contains('ok')) return;
+      S('panel').querySelectorAll('[data-t]').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel'); sel=+el.dataset.t;
+      hint('已选「'+TARGETS[sel].t+'」，现在选择设备。');
+    };
+  });
+  S('panel').querySelectorAll('[data-k]').forEach(el=>{
+    el.onclick=()=>{
+      if(el.classList.contains('ok')||sel===null) return;
+      if(+el.dataset.k===sel){
+        el.classList.add('ok'); el.style.position='relative';
+        S('panel').querySelectorAll('[data-t]')[sel].classList.add('ok');
+        S('panel').querySelectorAll('[data-t]')[sel].style.position='relative';
+        pairs++; state.answered=pairs;
+        hint('✓ '+DEVICES.find(d=>d.key===sel).t+' —— '+PAIR_WHY[sel]);
+        sel=null;
+        if(pairs===3) setTimeout(complete,420);
+      }else{
+        el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),420);
+        wrong('✗ 这台设备看不透这类目标，换一个思路：它测的是什么？');
+      }
+    };
+  });
+}
+
+/* L3 水下搜索 */
+const SQ=[
+  {q:'疑点明确、范围很小，海底能见度较差',ans:0,pat:'circle',why:'圆周搜索：以入水绳沉块为圆心，放绳作半径，逆流圈游 360°，再逐圈放长半径。'},
+  {q:'疑点位于两条入水绳之间的狭长水域',ans:1,pat:'line',why:'直线搜索：沿导向绳一侧垂直推进，逐道平移，完成一侧再换另一侧。'},
+  {q:'调查范围较大，要求无缝覆盖、逐条推进',ans:2,pat:'grid',why:'矩形搜索：四沉块连成方框，沿两长边相向对游，逐条平移覆盖全框。'}
+];
+const SQ_OPTS=['圆周搜索','直线搜索','矩形搜索'];
+function drawGrid(pat){
+  const cells=S('panel').querySelectorAll('.cell');
+  cells.forEach((c,idx)=>{
+    const r=Math.floor(idx/5), col=idx%5;
+    let on=false;
+    if(pat==='circle') on=((r-2)*(r-2)+(col-2)*(col-2))<=2.3;
+    if(pat==='line') on=(r===2);
+    if(pat==='grid') on=true;
+    if(pat) c.classList.toggle('hi',on);
+  });
+}
+function buildSearch(qi){
+  const q=SQ[qi];
+  const cells=Array.from({length:25},(_,idx)=>{
+    const isCenter = idx===12;
+    return '<div class="cell'+(isCenter?' pt':'')+'"></div>';
+  }).join('');
+  S('panel').innerHTML='<div class="qcard"><div class="qn">情 境 '+(qi+1)+' / 3</div><p>'+q.q+'</p></div>'+
+    '<div class="seagrid" id="seagrid">'+cells+'</div>'+
+    '<div class="opts">'+SQ_OPTS.map((o,i)=>'<div class="opt" data-o="'+i+'">'+o+'</div>').join('')+'</div>';
+  hint('金色小格是疑点。想一想：范围、形状与能见度决定用哪一法。');
+  let locked=false;
+  S('panel').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      if(locked) return;
+      const i=+el.dataset.o;
+      if(i===q.ans){
+        locked=true; el.classList.add('ok'); drawGrid(q.pat);
+        hint('✓ '+q.why);
+        setTimeout(()=>{ if(qi<2) buildSearch(qi+1); else complete(); },1200);
+      }else{
+        el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),420);
+        wrong('✗ 这一法覆盖不到这种形状的水域，再想想布设方式。');
+      }
+    };
+  });
+}
+
+/* L4 发掘提取 */
+function buildDig(){
+  S('panel').innerHTML='<div class="dig" id="digBox"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FQJ6bzRuIof9AgxJlWrcsXxSnZd"><div class="silt" id="silt"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XDJ0bnm5xovL2Nx1hcAcFvlwn7b" alt="泥沙覆盖层"><div class="lab" id="siltLab">泥沙覆盖 · 待抽泥</div></div><div class="found" id="found">船 板 露 出</div></div>'+
+    '<div class="digbar"><div class="track"><div class="fill" id="fill"></div></div><div class="num" id="num">0 / 8</div></div>'+
+    '<div class="digbtn" id="digBtn">启 动 抽 泥 管</div>';
+  hint('抽泥管接空压机的高压空气，逐层揭去泥沙，小件文物在出水口过滤网收集。');
+  let n=0;
+  S('digBtn').onclick=()=>{
+    n++;
+    S('fill').style.width=(n/8*100)+'%';
+    S('num').textContent=n+' / 8';
+    S('silt').style.opacity=String(Math.max(1-n/8,0));
+    S('silt').style.transform='translateY(-'+(n*1.2)+'px) scale('+(1+n*0.006)+')';
+    S('siltLab').textContent='泥沙覆盖 · 已抽 '+n+' 次';
+    if(n>=8){
+      S('silt').style.opacity='0';
+      S('found').classList.add('on');
+      hint('✓ 泥沙已清、船板露出。接下来：这段船体该怎么提取？');
+      S('digBtn').textContent='进 入 提 取 决 策';
+      S('digBtn').onclick=()=>buildDigQ(0);
+    }
+  };
+}
+const EXT=[
+  {q:'木船结构已破坏、船材糟朽',ans:0,opts:['拆解船材','分段截断','整体提取'],why:'拆解：逐根船材出水，运回实验室保护、拼装、复原；拆前须完成清理、编号、测绘与摄影。'},
+  {q:'船体较大，运输与起吊能力不足',ans:1,opts:['拆解船材','分段截断','整体提取'],why:'分段截断：避开肋骨、隔舱、桅座，多选舱室中间，只截断最外部船壳板。'},
+  {q:'船体保存较好，希望整体进实验室继续发掘',ans:2,opts:['拆解船材','分段截断','整体提取'],why:'整体提取：抬撬法用多船作起浮动力，辅以扳正、封舱抽水、起浮；另有托底与沉箱套取。'}
+];
+function buildDigQ(qi){
+  const q=EXT[qi];
+  S('panel').innerHTML='<div class="qcard"><div class="qn">提 取 决 策 '+(qi+1)+' / 3</div><p>'+q.q+'</p></div>'+
+    '<div class="opts" style="margin-top:18px">'+q.opts.map((o,i)=>'<div class="opt" data-o="'+i+'">'+o+'</div>').join('')+'</div>';
+  hint('看船体保存状况与起吊、运输条件：三种提取方式各有前提。');
+  let locked=false;
+  S('panel').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      if(locked) return;
+      const i=+el.dataset.o;
+      if(i===q.ans){
+        locked=true; el.classList.add('ok'); hint('✓ '+q.why);
+        setTimeout(()=>{ if(qi<2) buildDigQ(qi+1); else complete(); },1200);
+      }else{
+        el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),420);
+        wrong('✗ 这种方式在此条件下风险太大，或根本吊不动。');
+      }
+    };
+  });
+}
+
+/* ---------- 总评 ---------- */
+function endGame(){
+  const total=state.scores.reduce((a,b)=>a+b,0);
+  const rank = total>=90?'首席水下考古学家' : total>=70?'资深考古队员' : total>=45?'实习勘探员' : '初学乍练';
+  S('rbox').innerHTML='<div class="cap">探 海 寻 踪 · 全 程 结 算</div><h3>'+rank+'</h3>'+
+    '<div class="rstars">'+state.stars.map(n=>starsText(n)).join(' ')+'</div>'+
+    '<div class="rscore">总分 '+total+' / 100</div>'+
+    '<div class="rknow"><b>这一趟你走完了</b><div class="small">前期调查定标 → 物探扫测定位 → 潜水五法确认 → 平台发掘提取。方法有据，判断才可靠。</div></div>'+
+    '<div class="rbtn" id="again">再探一次</div><div class="rlink" id="backHome">返回工坊</div>';
+  S('layer').classList.add('on');
+  S('again').onclick=()=>{state.scores=[0,0,0,0];state.stars=[0,0,0,0];state.unlocked=0;closeLayer();renderMap();showScreen('map');};
+  S('backHome').onclick=()=>{closeLayer();showScreen('home');};
+}
+
+/* ---------- 方法档案：知识手册 ---------- */
+function openArchive(){
+  const man=[
+    ['一 · 什么算线索',
+     '线索要过三道关：有出处（能追到某本书、某张图、某个人）、可复核（换一支队伍照它再去一次还能找到）、与地貌相符（礁区、淤积带、老航道能对得上）。三条缺一，只能算“待查线索”，不能当定位依据。',
+     [
+       ['地方志为什么可信','官修志书由地方官主持、连续纂修，记商船覆没、海防、港口变迁，属同时代的一手记录。局限是方位粗略（“县南五十里”），须配海图换算坐标。'],
+       ['渔民口述为什么能用','同一片海域世代作业，“网挂”（渔网挂住水下障碍）是可重复的经验观察。但必须交叉问多人、在同一坐标反复验证——口述只提供“指向”，不构成“证据”。'],
+       ['旧海图的价值','测深点、礁区标注、沉船符号属实测数据，比文字描述精确；但老图坐标系与今图不同，必须先做坐标换算再下水。'],
+       ['影视、直播、传说为何进不了证据链','都是二手转述：无坐标、无出处、为叙事服务，传播中还会层层加码（“传说越传越玄”）。可以当调查的动机，不能当定位的依据。']
+     ],
+     '判断路径：看到三种以上独立来源指向同一坐标，才升级为“疑点”；单一线索永远先验证、再投入。'
+    ],
+    ['二 · 什么目标用什么仪器',
+     '选仪器只看三件事：目标是什么材质（金属／木质／石质）、处于什么埋藏状态（露头／半埋／深埋）、要解决的是“点”还是“面”。材质决定物理响应，埋藏决定穿透需求，尺度决定覆盖效率。',
+     [
+       ['侧扫声呐','拖鱼贴近海底拖曳，声束斜掠，凸起物后方留“声影”，成图如同黑白航拍。它分辨的是地形起伏与硬度，不是材质。适合大范围找露头残骸、锚、石块；怕缠绕、陡坡与浑水。'],
+       ['多波束测深','船底扇形发射，条带式覆盖，厘米级测深，得到三维海底地形。它回答“海底长什么样”，不回答“是什么材质”；对淤埋目标只能看到微地形隆起。'],
+       ['浅地层剖面仪','低频声波穿透沉积层，在声阻抗界面反射，剖面上能读出层理与埋藏体轮廓。专治“埋”：频率越低穿得越深、分辨率越低，须按目标深度选频。'],
+       ['海洋磁力仪','测地磁总场，铁磁体（铁壳、锅炉、锚、炮弹）造成数十至数百纳特的局部异常。专找铁；木船本身不响应，其铁器会响应。误报源是玄武岩、海底管线、沉锚——必须与侧扫或浅剖互证。'],
+       ['探地雷达','电磁波探测，在低盐砂层、淡水与潮间带效果最好；海水高导电盐分强烈衰减，水下几乎不可用。它属于陆地遗址与淡水域的手段，不是海上物探主力。'],
+       ['ROV / AUV / HOV','耐压平台带相机与声呐，人不下水也能看。ROV 有脐带缆，可长时间定点精细作业；AUV 自主跑测线，效率高但无实时干预；HOV 载人深潜。适用“深、险、脏”，但抓取手感与临场判断不如潜水员。']
+     ],
+     '判断口诀：找铁→磁力仪；找埋→浅地层；画地形→多波束；看细节图像→侧扫声呐；人去不了但要看→ROV。两条以上互证，异常才升级为“疑点”。'
+    ],
+    ['三 · 搜索怎么走',
+     '搜索的本质是：在有限的气瓶时间里，用可重复的航迹证明“这一片我走过了”。所以选法不看个人习惯，看三件事——有没有可靠锚点（入水点、疑点锚）、水域是狭长还是开阔、这次要“找到”还是要“证明找过”。',
+     [
+       ['圆周搜索','以入水点或疑点锚为圆心、以绳长或管线长度为半径绕圈，边绕边收半径。布放快、有锚点、靠手感与绳长就能控制，适合能见度差的小范围点位；半径一大覆盖就变稀，开阔水域不划算。'],
+       ['直线搜索','沿等深线或垂直岸线走长直线，测线间距约取两倍能见度，保证相邻两趟能互相看见。适合狭长水道、航道、沟槽；靠水面浮标与绳标保持航迹。'],
+       ['矩形搜索','把区域划成方格逐格搜，格内可再套圆周或直线。适合大面积、要求无缝覆盖的正式调查，覆盖证明最完整；最费时间，通常多日、多队分区推进。'],
+       ['拖曳与随机','拖曳靠船带人快速掠过，覆盖大但停不下来记录，只作初筛；随机搜索在能见度极好、目标醒目时才有效，无法证明覆盖，不能作为正式调查的唯一手段。']
+     ],
+     '判断口诀：有锚点、范围小 → 圆周；狭长、要连贯 → 直线；开阔、要覆盖证明 → 矩形。先想“要证明什么”，再选走法。'
+    ],
+    ['四 · 提取三式怎么定',
+     '提取方式不是“越完整越好”，而是三个变量算出来的结果：船体结构强度（能不能整体受力）、构件完整度（拆开还能不能复原）、现场起吊与运输能力（单件重量与尺寸上限）。先算能不能安全出水，再谈完整性。',
+     [
+       ['拆解船材','逐块编号、测绘、拍照后拆下，运回实验室脱盐、脱水、加固、拼装复原。适合结构已破坏、船材糟朽、整体吊装必然散架的情况；代价是丢失“构件间关系”，靠编号与测绘方案补回来。'],
+       ['分段截断','沿舱室之间截成若干段，每段自成一体。切口避开肋骨、隔舱壁、桅座等关键节点，只截最外层的船壳板。适合船体较大而运力不足；保住的结构关系比拆解多。'],
+       ['整体提取','抬撬法以多船作起浮动力，辅以扳正、封舱抽水；托底法用托板或钢架整体兜住；沉箱法套箱封底，连泥带船一起提。信息最完整，可整体进实验室精细清理；工期、经费、船机要求也最高。']
+     ],
+     '判断口诀：先问“能不能整体受力”，再问“吊得动、运得走吗”，最后才谈“想不想保完整”。通用纪律：出水前完成测绘与影像记录、构件编号；出水后立即保湿避光，防止木材失水开裂。'
+    ]
+  ];
+  S('rbox').innerHTML='<div class="cap">考 古 工 坊</div><h3>方法档案</h3>'+
+    '<div class="small" style="text-align:center;margin-top:2px">知识手册 · 判断在先，答案在后</div>'+
+    '<div class="blk" style="margin-top:12px;padding:12px 13px;border-radius:12px;background:linear-gradient(150deg,rgba(246,226,180,.12),rgba(8,38,54,.3));border:1px solid rgba(240,218,176,.4)">'+
+      '<b style="font-family:\'Source Han Serif CN\',serif;font-size:12px;letter-spacing:.12em;color:#f8e8be">判断是怎么来的</b>'+
+      '<div class="small" style="margin-top:5px">水下考古的每个结论都走同一条链：<b>现象</b>（看到／测到什么）→ <b>机制</b>（为什么会这样）→ <b>结论</b>（因此选它）。所以真正要记的不是“选 A”，而是“什么条件下必然指向 A”。手册按四步排：找线索、选设备、定搜索、定提取。</div>'+
+    '</div>'+
+    man.map(([t,lead,items,tip])=>
+      '<div class="rknow"><b>'+t+'</b>'+
+        '<div class="small" style="margin-top:4px">'+lead+'</div>'+
+        items.map(([k,v])=>'<div style="margin-top:8px;padding-top:7px;border-top:1px dashed rgba(240,220,180,.22)"><div style="font-size:10px;letter-spacing:.08em;color:rgba(248,232,190,.9)">'+k+'</div><div class="small" style="margin-top:2px">'+v+'</div></div>').join('')+
+        '<div class="small" style="margin-top:9px;color:rgba(246,228,186,.92)">'+tip+'</div>'+
+      '</div>'
+    ).join('')+
+    '<div class="small" style="margin-top:12px;opacity:.6;text-align:center">＊手册内容据《考古工坊》资料整理，为真实水下考古方法论。</div>'+
+    '<div class="rlink" id="closeInfo">收起</div>';
+  S('layer').classList.add('on');
+  S('closeInfo').onclick=closeLayer;
+}
+
+/* ---------- 装备图鉴：四类配图 ---------- */
+/* GEARMAP-BEGIN */
+const GEARMAP={
+  scuba:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZaTdbtZ4PofYpMxuBtpclh8Zneb',
+  mask:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SOo4bk6m3oasHKxqoTJckwxBnOQ',
+  fins:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VaewbudHroW059xUCoecgnBQnae',
+  suit:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C0UObv7djokY62xvnTZcXlwwnwb',
+  gauge:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AfJWb9Z9qoDYHmxIPodcowY0nUh',
+  smb:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OJEpbjD0dotEIWxZzJlcR833nSc',
+  light:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OhesbdD96oMzFMxtFsNcmtU0nXb',
+  sss:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZAKdb7IL1oGArBxP4vyc7XtcnJc',
+  mbs:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DxRwbqvNuo0u5qxccmgcjbbsnXd',
+  sub:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QJjZbEzC5oTq5txM932ckRiTnrh',
+  mag:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UIMFbhSvyou8tBxCky6cbCNnn9b',
+  rov:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K7Ezb6AzYofgp3x40ChcCJiZnde',
+  gpr:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QolebX7zho6YfyxVTeJcwIjFnce',
+  comp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EN5cb3p0oo0ohZxNcGMcX4AMn4f',
+  dredge:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZhDLbZNjfor0DHxFrBScJ4Sgntf',
+  crane:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CuynbytI1oJmNnxgT3CcmzUznAd',
+  basket:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XcDMbe2lvoBHGlxnCsHcPkFTnhb',
+  house:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UJs5bgCfyoQrluxB5Etckau0nxf',
+  lift:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZOC6bJFhzoSr0HxC0R4cRuBDnfd',
+  ao1:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OKfRbyjR8o1imaxsdADckaEGnph',
+  barge:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AUPybOKPHo5adFxdEq5cV7ycnzb',
+  flag:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zup4boT9Borc2BxZbCZceRTNn3d',
+};
+/* GEARMAP-END */
+function openGear(){
+  const G=[
+    ['潜水个人装备','人下水之后，装备就是他的眼睛、呼吸与安全边界',[
+      [GEARMAP.scuba,'水肺套装','气瓶＋BCD＋调节器，决定水下能待多久'],
+      [GEARMAP.mask,'潜水面镜','水密面腔留空气，恢复水下视力'],
+      [GEARMAP.fins,'脚蹼','把腿力放大成推进力，省气省力'],
+      [GEARMAP.suit,'潜水服（湿衣）','氯丁橡胶保温，隔冷也防刮蹭'],
+      [GEARMAP.gauge,'三联表','深度、压力、指北针，最基础的安全读数'],
+      [GEARMAP.smb,'象拔（SMB）','水面浮标，告诉船“这里有人”'],
+      [GEARMAP.light,'水下手电','浑水与缝隙里的照明，也是信号灯']
+    ]],
+    ['物探设备','不下水也能“看见”海底，靠的是声、磁与电',[
+      [GEARMAP.sss,'侧扫声呐','拖鱼贴底拖曳，成像露头残骸与锚'],
+      [GEARMAP.mbs,'多波束测深系统','船底扇面扫测，出三维海底地形'],
+      [GEARMAP.sub,'浅地层剖面仪','低频穿透沉积层，找淤埋木船'],
+      [GEARMAP.mag,'海洋磁力仪','测地磁异常，专找铁壳沉船'],
+      [GEARMAP.rov,'ROV 水下机器人','带缆深潜，代人完成看与抓'],
+      [GEARMAP.gpr,'探地雷达','低盐砂层与潮间带的浅层成像']
+    ]],
+    ['发掘设备','把“看见”变成“拿出来”，全靠这几件',[
+      [GEARMAP.comp,'空气压缩机','给抽泥、供气与工具提供持续气源'],
+      [GEARMAP.dredge,'抽泥管与抽水机','大流量吸走淤沙，逐层揭露'],
+      [GEARMAP.crane,'起重吊装','船吊把船材、沉箱与采集筐吊出水面'],
+      [GEARMAP.basket,'吊篮与采集筐','零散文物按编号装运，防碰撞'],
+      [GEARMAP.house,'水下摄影（防水罩）','出水前定影，记录原始层位'],
+      [GEARMAP.lift,'整体吊运','托底或沉箱整体起吊，保结构关系']
+    ]],
+    ['平台与船舶','海上的“工地”与“宿舍”，作业面都在这上面',[
+      [GEARMAP.ao1,'中国考古01','我国首艘水下考古专用船'],
+      [GEARMAP.barge,'四锚浮体工作平台','四点锚泊定住船位，平台上发掘提取'],
+      [GEARMAP.flag,'潜水旗','红底白斜杠，提示过往船只减速避让']
+    ]]
+  ];
+  S('rbox').innerHTML='<div class="cap">考 古 工 坊</div><h3>装备图鉴</h3>'+
+    '<div class="small" style="text-align:center;margin-top:2px">实物参考 · 四类二十二件</div>'+
+    G.map(([t,lead,items])=>
+      '<div class="rknow"><b>'+t+'</b><div class="small" style="margin-top:3px">'+lead+'</div>'+
+        '<div class="gimg" style="grid-template-columns:1fr 1fr;gap:7px;margin-top:9px">'+items.map(p=>
+          '<div class="gi" style="height:98px"><img src="'+p[0]+'" alt="'+p[1]+'"><div class="lb"><b>'+p[1]+'</b>'+p[2]+'</div></div>'
+        ).join('')+'</div>'+
+      '</div>'
+    ).join('')+
+    '<div class="small" style="margin-top:10px;opacity:.62;text-align:center">＊实物图为公开资料照片，仅作形制与用途参考，非游戏内美术。</div>'+
+    '<div class="rlink" id="closeInfo">收起</div>';
+  S('layer').classList.add('on');
+  S('closeInfo').onclick=closeLayer;
+}
+function openHelp(){
+  S('rbox').innerHTML='<div class="cap">考 古 工 坊</div><h3>玩法说明</h3>'+
+    '<div class="rknow"><b>四关流程</b><div class="small">文献踏勘筛线索 → 物探配对选设备 → 水下搜索选方法 → 发掘提取做决策，顺序解锁，每关满 25 分。</div></div>'+
+    '<div class="rknow"><b>计分</b><div class="small">每关起评 25 分，错一次扣 5 分；满星 3 星，总分 90 以上评为首席水下考古学家。</div></div>'+
+    '<div class="rknow"><b>内容来源</b><div class="small">全部题目与解说出自《考古工坊》资料，为真实的水下考古方法论。</div></div>'+
+    '<div class="rlink" id="closeInfo">收起</div>';
+  S('layer').classList.add('on');
+  S('closeInfo').onclick=closeLayer;
+}
+
+/* ---------- 粒子 ---------- */
+(function(){
+  const box=S('particles');
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');s.className='pt';
+    const z=2+Math.random()*4.5;
+    s.style.width=z+'px';s.style.height=z+'px';
+    s.style.left=(Math.random()*100)+'%';s.style.top=(12+Math.random()*80)+'%';
+    s.style.animation='float '+(9+Math.random()*9)+'s ease-in-out '+(Math.random()*6)+'s infinite';
+    s.style.opacity=(0.2+Math.random()*0.5).toFixed(2);
+    box.appendChild(s);
+  }
+  const st=document.createElement('style');
+  st.textContent='@keyframes float{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(7px,-30px,0)}100%{transform:translate3d(0,0,0)}}';
+  document.head.appendChild(st);
+})();
+
+renderMap(); hud();
+</script>
+</body>
+</html>

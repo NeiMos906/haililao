@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>沉船精灵 · 海泡</title>
+<style>
+  /* ============================================================
+     沉船精灵模块（已适配《海里捞》游戏整体风格）
+     - 配色：深海藏青 → 海水青蓝 → 浅滩沙白，金色描边体系
+     - 原功能保留：皮肤切换 / 图鉴弹窗 / 吐泡泡 / 漂浮呼吸
+     - 自适应：按 390×844 设计等比缩放铺满游戏框（iframe）
+     - 返回：在游戏内通过消息通知主界面回主页；
+             单独双击打开时退回浏览器历史
+     ============================================================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: linear-gradient(180deg, #0d2b45 0%, #123a5c 18%, #2c7a92 42%, #5fb3c4 60%, #7fc8d8 76%, #cfe3d8 90%, #f2f6f3 100%);
+    overflow: hidden; min-height: 100vh;
+    position: relative;
+  }
+
+  /* ============ 竖屏舞台（390×844 设计基准，等比缩放铺满） ============ */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    width: 390px; height: 844px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 10%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 40%),
+      linear-gradient(180deg, #0d2b45 0%, #123a5c 18%, #2c7a92 42%, #5fb3c4 60%, #7fc8d8 76%, #cfe3d8 90%, #f2f6f3 100%);
+  }
+
+  /* 背景海草 / 珊瑚 / 小鱼 */
+  .deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+  .deco svg { position: absolute; bottom: 0; width: 100%; height: 260px; opacity: 0.9; }
+  .fish {
+    position: absolute; width: 24px; height: 15px;
+    background: rgba(255,255,255,0.45); border-radius: 50% 60% 60% 50%;
+    animation: swim 12s linear infinite;
+  }
+  .fish::after {
+    content: ""; position: absolute; right: -8px; top: 3px;
+    border-left: 9px solid rgba(255,255,255,0.45);
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  }
+  .f1 { top: 26%; left: -40px; }
+  .f2 { top: 44%; left: -40px; animation-duration: 15s; animation-delay: -6s; transform: scale(0.7); }
+  .f3 { top: 60%; left: -40px; animation-duration: 13s; animation-delay: -3s; transform: scale(0.55); }
+  .f4 { top: 35%; left: -40px; animation-duration: 17s; animation-delay: -9s; transform: scale(0.85); }
+  @keyframes swim { 0% { transform: translateX(0); } 100% { transform: translateX(440px); } }
+  /* 背景上升气泡 */
+  .bg-bubble {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.7), rgba(255,255,255,0.12));
+    border: 1px solid rgba(255,255,255,0.35);
+    animation: bgRise linear infinite;
+  }
+  @keyframes bgRise {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    100% { transform: translateY(-760px); opacity: 0; }
+  }
+  /* 海草摇摆 */
+  .seaweed { transform-origin: bottom center; animation: sway 5s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  /* 水母漂浮 */
+  .jelly { position: absolute; animation: jellyFloat 7s ease-in-out infinite; }
+  @keyframes jellyFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+  }
+  /* 小动物随波摆动 */
+  .critter { animation: sway 6s ease-in-out infinite; }
+
+  /* ============ 顶部栏（游戏金色体系） ============ */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 40px 22px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 20;
+  }
+  .topbar .back {
+    display: flex; align-items: center; gap: 2px;
+    color: #e8c987; font-size: 20px; font-weight: 600; background: none; border: none; cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0, 20, 40, 0.6);
+  }
+  .topbar .title {
+    font-family: "STXingkai", "Xingkai SC", "STKaiti", "Kaiti SC", "KaiTi", serif;
+    font-size: 26px; font-weight: 900; letter-spacing: 4px;
+    background: linear-gradient(180deg, #fdf3cd 10%, #f2d98f 42%, #d9b26a 66%, #b98a42 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 20, 40, 0.55)) drop-shadow(0 0 8px rgba(242, 217, 143, 0.4));
+  }
+  .topbar .dex-entry {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: none; border: none; cursor: pointer; color: #fff;
+  }
+  .dex-entry .book {
+    width: 36px; height: 36px; border: 2px solid rgba(232,201,135,0.85);
+    border-radius: 9px; background: rgba(13,43,69,0.40);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .dex-entry span { font-size: 12px; color: #f2d98f; text-shadow: 0 1px 3px rgba(0,20,40,0.6); }
+
+  /* ============ 主卡片（深海玻璃 + 金色描边） ============ */
+  .main-card {
+    position: absolute; top: 92px; left: 16px; right: 16px; bottom: 16px;
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(127,200,216,0.20), rgba(13,43,69,0.30));
+    border: 1.5px solid rgba(217,178,106,0.75);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 10px 30px rgba(0,20,40,0.35);
+    z-index: 10;
+    display: flex; flex-direction: column;
+    padding: 22px 18px 18px;
+  }
+  /* 铆钉（金色） */
+  .rivet { position: absolute; width: 13px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d9b26a, #8a6a3a);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.3); }
+  .rivet.tl { top: 12px; left: 12px; }
+  .rivet.tr { top: 12px; right: 12px; }
+  .rivet.bl { bottom: 12px; left: 12px; }
+
+  .skin-name {
+    font-family: "STXingkai", "Xingkai SC", "STKaiti", "Kaiti SC", "KaiTi", serif;
+    font-size: 34px; font-weight: 900; letter-spacing: 6px; text-align: center;
+    background: linear-gradient(180deg, #fdf3cd 10%, #f2d98f 42%, #d9b26a 66%, #b98a42 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 3px rgba(0, 20, 40, 0.55)) drop-shadow(0 0 10px rgba(242, 217, 143, 0.4));
+  }
+  .skin-sub  { color: #cfe8ec; font-size: 15px; margin-top: 8px; letter-spacing: 1px; text-align: center;
+    text-shadow: 0 1px 3px rgba(0,20,40,0.6); }
+
+  /* 海泡主视觉（金色微光） */
+  .pet-wrap { position: relative; flex: 1; width: 100%;
+    display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .pet-glow { position: absolute; width: 270px; height: 270px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,226,150,0.32) 0%, rgba(255,226,150,0) 68%);
+    animation: glow 3.6s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+  #pet { position: relative; width: 240px; height: 240px; cursor: pointer;
+    animation: float 4s ease-in-out infinite; z-index: 2; }
+  #pet img {
+    width: 100%; height: 100%; object-fit: contain;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 76%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 76%);
+    animation: breathe 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 12px 18px rgba(0,20,40,0.4));
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+
+  /* 泡泡 */
+  .bubble { position: absolute; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.95), rgba(190,230,245,0.35));
+    border: 1px solid rgba(255,255,255,0.5); pointer-events: none; z-index: 3;
+    animation: rise linear forwards; }
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-260px) scale(0.35); opacity: 0; }
+  }
+
+  /* ============ 皮肤标签栏（金色高亮选中态） ============ */
+  .skin-tabs {
+    display: flex; gap: 6px; margin-top: 16px;
+    background: rgba(13, 43, 69, 0.45); border-radius: 18px; padding: 6px;
+  }
+  .skin-tab {
+    flex: 1; text-align: center; padding: 11px 2px; border: none; background: transparent;
+    color: #bfe0e6; font-size: 12px; font-weight: 600; border-radius: 14px;
+    white-space: nowrap; cursor: pointer; transition: all 0.25s;
+  }
+  .skin-tab.active {
+    background: rgba(127,200,216,0.28);
+    box-shadow: 0 0 0 1.5px rgba(232,201,135,0.9);
+    color: #fff3d0;
+  }
+
+  /* ============ 信息卡片（深蓝玻璃 + 金边） ============ */
+  .info-row { display: flex; gap: 14px; margin-top: 14px; }
+  .info-card {
+    flex: 1; background: rgba(13,43,69,0.30);
+    border: 1px solid rgba(217,178,106,0.55); border-radius: 18px; padding: 14px 16px;
+  }
+  .info-card .label { color: #bfe0e6; font-size: 14px; text-shadow: 0 1px 2px rgba(0,20,40,0.5); }
+  .info-card .value { color: #f8ecd0; font-size: 19px; font-weight: 700; margin-top: 4px;
+    text-shadow: 0 1px 3px rgba(0,20,40,0.6); }
+  .progress { margin-top: 10px; height: 9px; border-radius: 5px;
+    background: rgba(13,43,69,0.55); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 5px;
+    background: linear-gradient(90deg, #e8c987, #f5c25a); }
+  .level-card { display: flex; justify-content: space-between; align-items: center; }
+  .level-card .compass {
+    width: 40px; height: 40px; border: 2px solid rgba(232,201,135,0.7);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #e8c987; font-size: 17px;
+  }
+
+  /* ============ 底部按钮行 ============ */
+  .btn-row { display: flex; gap: 16px; margin-top: 16px; }
+  .btn {
+    flex: 1; padding: 15px; border-radius: 24px; font-size: 17px; font-weight: 700;
+    cursor: pointer; letter-spacing: 2px;
+  }
+  .btn-main {
+    background: linear-gradient(170deg, #f4dd9e, #e8c987 48%, #c99d58);
+    color: #5b3c12; border: 1.5px solid #b98a42;
+    box-shadow: 0 6px 16px rgba(0,20,40,0.35);
+  }
+  /* 亲密值展示块 */
+  .bond-card {
+    flex: 1; padding: 15px 18px; border-radius: 24px;
+    background: rgba(13,43,69,0.30); border: 1.5px solid rgba(217,178,106,0.55);
+    display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff;
+  }
+  .bond-card .heart { font-size: 19px; }
+  .bond-card .bond-label { font-size: 15px; color: #bfe0e6; }
+  .bond-card .bond-value { font-size: 18px; font-weight: 700; color: #f8ecd0; }
+
+  /* ============ 图鉴弹窗（游戏米白金边卡片风格） ============ */
+  .modal-mask { position: absolute; inset: 0; z-index: 50;
+    background: rgba(5, 18, 30, 0.6); backdrop-filter: blur(5px);
+    display: none; justify-content: center; align-items: center; }
+  .modal-mask.show { display: flex; }
+  .modal { width: 340px; max-height: 740px; border-radius: 26px;
+    background: linear-gradient(180deg, #fbf4e2, #efe3c4);
+    border: 1.5px solid rgba(217,178,106,0.9);
+    padding: 22px 18px; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+  .modal h2 {
+    font-family: "STXingkai", "Xingkai SC", "STKaiti", "Kaiti SC", "KaiTi", serif;
+    text-align: center; color: #6b4a1d; font-size: 23px; letter-spacing: 4px; margin-bottom: 16px;
+  }
+  .dex-list { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .dex-item { display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.55); border-radius: 18px; padding: 10px 12px;
+    border: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+  .dex-item.current { border-color: #f5a623; background: rgba(255,230,170,0.45); }
+  .dex-item img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; background: #8fd3e6; }
+  .dex-item .info { flex: 1; }
+  .dex-item .nm { color: #6b4a1d; font-weight: 700; font-size: 16px; }
+  .dex-item .ability { color: #b8791f; font-weight: 700; font-size: 13px; margin-top: 2px; }
+  .dex-item .st { color: #7a6a3a; font-size: 12px; margin-top: 3px; }
+  .dex-item .own { color: #2e9e6b; font-size: 12px; font-weight: 600; }
+  .modal-close { margin-top: 16px; padding: 13px; border: none; border-radius: 18px;
+    background: linear-gradient(170deg, #f4dd9e, #e8c987 48%, #c99d58);
+    border: 1.5px solid #b98a42;
+    color: #5b3c12; font-size: 16px; font-weight: 800; cursor: pointer; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <!-- 背景装饰 -->
+  <div class="deco">
+    <div class="fish f1"></div>
+    <div class="fish f2"></div>
+    <div class="fish f3"></div>
+    <div class="fish f4"></div>
+
+    <!-- 水母 -->
+    <div class="jelly" style="left:70%;top:18%;">
+      <svg width="42" height="50" viewBox="0 0 42 50">
+        <path d="M6 24 Q6 4 21 4 Q36 4 36 24 Z" fill="rgba(255,200,220,0.55)" stroke="rgba(255,255,255,0.6)"/>
+        <path d="M12 26 Q10 38 13 46" stroke="rgba(255,200,220,0.6)" stroke-width="2" fill="none"/>
+        <path d="M21 26 Q21 40 21 48" stroke="rgba(255,200,220,0.6)" stroke-width="2" fill="none"/>
+        <path d="M30 26 Q32 38 29 46" stroke="rgba(255,200,220,0.6)" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="jelly" style="left:10%;top:30%;animation-delay:2.5s;">
+      <svg width="32" height="38" viewBox="0 0 42 50">
+        <path d="M6 24 Q6 4 21 4 Q36 4 36 24 Z" fill="rgba(190,220,255,0.5)" stroke="rgba(255,255,255,0.6)"/>
+        <path d="M13 26 Q11 38 14 46" stroke="rgba(190,220,255,0.6)" stroke-width="2" fill="none"/>
+        <path d="M21 26 Q21 40 21 48" stroke="rgba(190,220,255,0.6)" stroke-width="2" fill="none"/>
+        <path d="M29 26 Q31 38 28 46" stroke="rgba(190,220,255,0.6)" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="bg-bubble" style="left:12%;width:10px;height:10px;bottom:60px;animation-duration:9s;"></div>
+    <div class="bg-bubble" style="left:22%;width:7px;height:7px;bottom:120px;animation-duration:12s;animation-delay:3s;"></div>
+    <div class="bg-bubble" style="left:78%;width:11px;height:11px;bottom:80px;animation-duration:10s;animation-delay:1.5s;"></div>
+    <div class="bg-bubble" style="left:88%;width:6px;height:6px;bottom:150px;animation-duration:13s;animation-delay:5s;"></div>
+    <div class="bg-bubble" style="left:60%;width:8px;height:8px;bottom:40px;animation-duration:11s;animation-delay:2.5s;"></div>
+
+    <svg viewBox="0 0 390 260" preserveAspectRatio="none">
+      <!-- 后层高海草（浅绿） -->
+      <g stroke="#6db98a" stroke-width="5" fill="none" opacity="0.55" class="seaweed">
+        <path d="M20 260 Q30 180 14 140 Q4 100 26 60"/>
+        <path d="M370 260 Q380 185 362 145 Q352 105 372 65"/>
+        <path d="M150 260 Q158 200 146 165"/>
+        <path d="M250 260 Q242 205 254 170"/>
+      </g>
+      <!-- 前层海草（深绿） -->
+      <g stroke="#3f8a68" stroke-width="7" fill="none" opacity="0.8" class="seaweed" style="animation-delay:1s;">
+        <path d="M48 260 Q60 195 38 155 Q24 120 50 80"/>
+        <path d="M86 260 Q72 205 100 168 Q118 135 86 100"/>
+        <path d="M330 260 Q342 200 320 160 Q306 128 332 90"/>
+        <path d="M296 260 Q284 210 306 175"/>
+      </g>
+
+      <!-- 左侧粉色珊瑚丛 -->
+      <g stroke="#f2a6a0" stroke-width="6" stroke-linecap="round" opacity="0.85">
+        <path d="M58 252 L58 214 M58 232 L42 216 M58 226 L74 208 M58 240 L70 232"/>
+      </g>
+      <!-- 右侧橙色珊瑚 -->
+      <g stroke="#f5b98a" stroke-width="6" stroke-linecap="round" opacity="0.85">
+        <path d="M332 252 L332 210 M332 228 L316 212 M332 222 L348 204 M332 238 L320 230"/>
+      </g>
+      <!-- 紫色小管珊瑚 -->
+      <g fill="#b79ad6" opacity="0.7">
+        <ellipse cx="120" cy="248" rx="10" ry="14"/>
+        <ellipse cx="140" cy="250" rx="8" ry="11"/>
+      </g>
+
+      <!-- 海底花（海葵） -->
+      <g class="critter">
+        <g fill="#f7b8d0" opacity="0.9">
+          <path d="M180 246 q0 -16 -8 -22 q10 2 12 14 q2 -12 12 -14 q-8 6 -8 22 z"/>
+          <circle cx="180" cy="244" r="5" fill="#f58fb8"/>
+        </g>
+        <g fill="#c9b3f0" opacity="0.9">
+          <path d="M220 250 q0 -13 -7 -18 q9 2 10 11 q2 -10 10 -11 q-7 5 -7 18 z"/>
+          <circle cx="220" cy="248" r="4" fill="#a87fd8"/>
+        </g>
+      </g>
+
+      <!-- 海胆 -->
+      <g fill="#5a4a63" opacity="0.85">
+        <circle cx="300" cy="246" r="9"/>
+        <g stroke="#5a4a63" stroke-width="1.5">
+          <path d="M300 237 L300 232 M300 255 L300 260 M291 246 L286 246 M309 246 L314 246"/>
+        </g>
+      </g>
+
+      <!-- 海星 -->
+      <g fill="#ffd98a" opacity="0.9">
+        <path d="M120 232 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2 z"/>
+        <path d="M270 238 l4 8 9 2 -7 6 2 9 -8 -4 -8 4 2 -9 -7 -6 9 -2 z"/>
+      </g>
+      <!-- 贝壳 -->
+      <g fill="#f7e6d8" opacity="0.95">
+        <path d="M160 250 q10 -12 20 0 q-10 6 -20 0 z"/>
+        <path d="M235 252 q9 -11 18 0 q-9 5 -18 0 z"/>
+      </g>
+
+      <!-- 海床沙地 -->
+      <path d="M0 250 Q97 238 195 248 Q292 258 390 246 L390 260 L0 260 Z" fill="rgba(240,230,210,0.5)"/>
+    </svg>
+
+    <!-- 小螃蟹 -->
+    <div class="critter" style="left:36%;bottom:42px;">
+      <svg width="34" height="24" viewBox="0 0 34 24">
+        <ellipse cx="17" cy="14" rx="10" ry="7" fill="#e8836b"/>
+        <circle cx="13" cy="9" r="2" fill="#3a2a2a"/>
+        <circle cx="21" cy="9" r="2" fill="#3a2a2a"/>
+        <path d="M7 14 L2 10 M27 14 L32 10" stroke="#e8836b" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <button class="back" onclick="goBack()">‹ 返回</button>
+    <div class="title">沉船精灵</div>
+    <button class="dex-entry" onclick="openDex()">
+      <div class="book">📖</div>
+      <span>图鉴</span>
+    </button>
+  </div>
+
+  <!-- 主卡片 -->
+  <div class="main-card">
+    <div class="rivet tl"></div>
+    <div class="rivet tr"></div>
+    <div class="rivet bl"></div>
+
+    <div class="skin-name" id="skinName">海泡</div>
+    <div class="skin-sub" id="skinSub">沉船深处苏醒的守护精灵</div>
+
+    <div class="pet-wrap">
+      <div class="pet-glow"></div>
+      <div id="pet" onclick="blowBubbles(3)">
+        <img id="petImg" alt="海泡" />
+      </div>
+    </div>
+
+    <!-- 皮肤标签栏 -->
+    <div class="skin-tabs" id="skinTabs"></div>
+
+    <!-- 信息卡片 -->
+    <div class="info-row">
+      <div class="info-card">
+        <div class="label">皮肤碎片</div>
+        <div class="value" id="fragText">—</div>
+        <div class="progress"><div class="progress-fill" id="fragBar"></div></div>
+      </div>
+      <div class="info-card level-card">
+        <div>
+          <div class="label">陪伴等级</div>
+          <div class="value">Lv.3</div>
+        </div>
+        <div class="compass">🧭</div>
+      </div>
+    </div>
+
+    <!-- 底部：亲密值展示 -->
+    <div class="btn-row">
+      <div class="bond-card">
+        <span class="heart">❤️</span>
+        <span class="bond-label">亲密值</span>
+        <span class="bond-value" id="bondValue">280</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图鉴弹窗 -->
+  <div class="modal-mask" id="dexMask">
+    <div class="modal">
+      <h2>精灵图鉴</h2>
+      <div class="dex-list" id="dexList"></div>
+      <button class="modal-close" onclick="closeDex()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ===== 皮肤数据（已上传永久素材） ===== */
+  const SKINS = [
+    {
+      id: "haipao", name: "海泡", sub: "沉船深处苏醒的守护精灵",
+      img: "assets/haipao.png",
+      owned: true, frag: "已拥有", progress: 100,
+      desc: "与古舟一同沉睡千年，随考古者下潜而苏醒的原生守护形态。",
+      ability: "基础陪伴形态", abilityDesc: "无特殊能力，跟随考古者记录水下遗存。"
+    },
+    {
+      id: "guzhou", name: "古舟守魂", sub: "与古舟残骸共生的守护形态",
+      img: "assets/guzhou.png",
+      owned: false, frag: "12 / 15", progress: 80,
+      desc: "风化船木、锈蚀铜件与旧帆覆于身上，是沉船本身的魂魄化身。",
+      ability: "残迹感知", abilityDesc: "感知沉船残迹，标记隐藏的船板、船锚等遗存。"
+    },
+    {
+      id: "liuli", name: "琉璃海贝", sub: "沉船缝隙中孕育的海生珍宝",
+      img: "assets/liuli.png",
+      owned: false, frag: "8 / 30", progress: 27,
+      desc: "珍珠奶白与螺钿虹光流转，鳍边嵌着细碎扇贝，轻灵温润。",
+      ability: "微光引宝", abilityDesc: "深海柔光照明，更容易发现珠贝、琉璃等小件文物。"
+    },
+    {
+      id: "xuantie", name: "玄铁铜钟", sub: "承载青铜礼乐遗存的肃穆形态",
+      img: "assets/xuantie.png",
+      owned: false, frag: "3 / 50", progress: 6,
+      desc: "青古铜甲胄缀满云雷纹与铜锈，背上古钟沉响，气质沉静庄重。",
+      ability: "沉音探源", abilityDesc: "声波扫过海床，探测深埋泥沙下的青铜与金属文物。"
+    },
+    {
+      id: "zhusha", name: "朱砂龙涎", sub: "古船祭祀祈愿的完全苏醒形态",
+      img: "assets/zhusha.png",
+      owned: false, frag: "1 / 80", progress: 1,
+      desc: "暗朱红身配暗金夔龙水纹与玉片，金红光流转，为精灵力量完全苏醒的传说形态。",
+      ability: "古纹溯源", abilityDesc: "解读器物上古纹样，解锁文物背后的历史故事档案。"
+    }
+  ];
+
+  let current = "haipao";
+
+  /* 标签栏点击即可切换皮肤（首位为原皮） */
+  const tabsEl = document.getElementById("skinTabs");
+  SKINS.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "skin-tab";
+    b.textContent = s.id === "haipao" ? "原皮" : s.name;
+    b.dataset.id = s.id;
+    b.onclick = () => switchSkin(s.id);
+    tabsEl.appendChild(b);
+  });
+
+  function renderDex() {
+    const dexList = document.getElementById("dexList");
+    dexList.innerHTML = "";
+    SKINS.forEach(s => {
+      const item = document.createElement("div");
+      item.className = "dex-item" + (s.id === current ? " current" : "");
+      item.innerHTML =
+        `<img src="${s.img}" alt="${s.name}">
+         <div class="info">
+           <div class="nm">${s.name}</div>
+           <div class="ability">◈ ${s.ability}</div>
+           <div class="st">${s.abilityDesc}</div>
+           <div class="st">碎片：${s.frag}</div>
+         </div>
+         <div class="${s.owned ? "own" : "st"}">${s.owned ? "已拥有" : "未解锁"}</div>`;
+      item.onclick = () => { switchSkin(s.id); closeDex(); };
+      dexList.appendChild(item);
+    });
+  }
+
+  /* 切换皮肤 */
+  function switchSkin(id) {
+    const s = SKINS.find(x => x.id === id);
+    if (!s) return;
+    current = id;
+    document.getElementById("petImg").src = s.img;
+    document.getElementById("skinName").textContent = s.name;
+    document.getElementById("skinSub").textContent = s.sub;
+    document.getElementById("fragText").textContent = s.frag;
+    document.getElementById("fragBar").style.width = s.progress + "%";
+    document.querySelectorAll(".skin-tab").forEach(t =>
+      t.classList.toggle("active", t.dataset.id === id));
+    renderDex();
+  }
+
+  function openDex() { renderDex(); document.getElementById("dexMask").classList.add("show"); }
+  function closeDex() { document.getElementById("dexMask").classList.remove("show"); }
+  document.getElementById("dexMask").addEventListener("click", e => {
+    if (e.target === document.getElementById("dexMask")) closeDex();
+  });
+
+  /* 返回：在游戏 iframe 内时通知主界面回主页；单独打开时退回浏览器历史 */
+  function goBack() {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'haililao-exit-sprite' }, '*');
+    } else {
+      history.back();
+    }
+  }
+
+  /* ===== 自适应缩放：按 390×844 设计基准铺满容器 ===== */
+  (function fitStage() {
+    const stage = document.getElementById('stage');
+    function fit() {
+      const s = Math.min(window.innerWidth / 390, window.innerHeight / 844);
+      stage.style.setProperty('--s', s);
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+
+  /* 吐泡泡 */
+  const stage = document.getElementById("stage");
+  function blowBubbles(n) {
+    const pet = document.getElementById("pet");
+    const pr = pet.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        const size = 8 + Math.random() * 12;
+        b.style.width = size + "px";
+        b.style.height = size + "px";
+        b.style.left = (pr.left - sr.left + pr.width / 2 - 20 + (Math.random() * 40)) + "px";
+        b.style.top = (pr.top - sr.top + 50) + "px";
+        b.style.animationDuration = (1.8 + Math.random() * 1.5) + "s";
+        stage.appendChild(b);
+        setTimeout(() => b.remove(), 3400);
+      }, i * 180);
+    }
+  }
+  setInterval(() => { if (Math.random() > 0.45) blowBubbles(1); }, 2200);
+
+  switchSkin("haipao");
+</script>
+</body>
+</html>
